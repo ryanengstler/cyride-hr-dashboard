@@ -3,1079 +3,2640 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CyRide Operations & HR Labor Budget Dashboard — Ames, IA</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js for crisp interactive transit visualizations -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            cyred: {
-              DEFAULT: '#C8102E',
-              dark: '#9E0B23',
-              light: '#FDF2F4',
-            },
-            cygold: {
-              DEFAULT: '#F1BE48',
-              dark: '#C9971E',
-              light: '#FEF9EC',
-            },
-            slatex: {
-              900: '#0F172A',
-              800: '#1E293B',
-              700: '#334155',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>Iowa State University | CyRide Operations & HR Labor Planner v4</title>
   <style>
-    /* Custom range slider styling in CyRide Cardinal & Gold */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
+    /* =========================================================================
+       1. IOWA STATE UNIVERSITY OFFICIAL LIGHT-MODE DESIGN TOKENS
+       Inspired by ISU Book Store clean retail & academic palette
+       ========================================================================= */
+    :root {
+      --isu-cardinal: #C8102E;
+      --isu-cardinal-dark: #9E0B22;
+      --isu-cardinal-tint: #FDF2F4;
+      --isu-gold: #F1BE48;
+      --isu-gold-dark: #B48312;
+      --isu-gold-tint: #FEF9EC;
+
+      --bg-page: #F7F7F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F2F4;
+      --bg-map: #EFEFEF;
+
+      --border-light: #E2E4E8;
+      --border-med: #CBD0D8;
+
+      --text-primary: #1A1A1A;
+      --text-secondary: #4A4F55;
+      --text-muted: #6C727A;
+
+      --status-green: #15803D;
+      --status-green-bg: #DCFCE7;
+      --status-amber: #B45309;
+      --status-amber-bg: #FEF3C7;
+      --status-red: #B91C1C;
+      --status-red-bg: #FEE2E2;
+
+      --radius-lg: 10px;
+      --radius-md: 8px;
+      --radius-sm: 5px;
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       2. ISU BOOK STORE INSPIRED HEADER & NAVIGATION BAR
+       ========================================================================= */
+    .isu-utility-strip {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 5px 16px;
+      font-weight: 500;
+    }
+
+    .isu-utility-strip span {
+      color: var(--isu-cardinal);
+      font-weight: 700;
+    }
+
+    header.isu-header {
+      background-color: var(--isu-cardinal);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(200, 16, 46, 0.22);
+    }
+
+    .isu-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .isu-crest {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding-right: 14px;
+    }
+
+    .isu-crest .line1 {
+      font-size: 1.05rem;
+      display: block;
+    }
+
+    .isu-crest .line2 {
+      font-size: 0.88rem;
+      display: block;
+      color: var(--isu-gold);
+    }
+
+    .app-title-block h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-v3 {
+      background: var(--isu-gold);
+      color: #1A1A1A;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .app-title-block p {
+      font-size: 0.77rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    /* Secondary White Sub-Nav Bar */
+    .sub-navbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .term-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .term-tabs-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .term-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .term-btn:hover {
+      border-color: var(--isu-cardinal);
+    }
+
+    .term-btn.active {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+      border-color: var(--isu-cardinal);
+    }
+
+    /* GTFS-rt Speed Slider (2.0x to 3.0x Highlighted) */
+    .sim-speed-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--isu-gold-tint);
+      border: 1px solid var(--isu-gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      animation: pulseGreen 1.6s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6); }
+      70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .sim-speed-control label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #1A1A1A;
+      white-space: nowrap;
+    }
+
+    .sim-speed-control input[type="range"] {
+      width: 95px;
+      accent-color: var(--isu-cardinal);
       cursor: pointer;
     }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 8px;
-      border-radius: 999px;
-      background: #E2E8F0;
+
+    .speed-readout {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--isu-cardinal);
+      min-width: 34px;
+      font-variant-numeric: tabular-nums;
     }
-    input[type="range"]::-webkit-slider-thumb {
+
+    .pause-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pause-btn:hover {
+      border-color: var(--isu-cardinal);
+      color: var(--isu-cardinal);
+    }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE LAYOUT
+       ========================================================================= */
+    .container {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+    }
+
+    /* Headline 4 KPI Cards */
+    .headline-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--isu-cardinal);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.gold-top {
+      border-top-color: var(--isu-gold);
+    }
+
+    .kpi-eyebrow {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-tag {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .tag-red { background: var(--status-red-bg); color: var(--status-red); }
+    .tag-amber { background: var(--status-amber-bg); color: var(--status-amber); }
+    .tag-green { background: var(--status-green-bg); color: var(--status-green); }
+
+    .kpi-main-num {
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-subtext {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .kpi-subtext strong {
+      color: var(--text-primary);
+    }
+
+    /* Two-Column Grid: Sidebar Controls + Main Visuals */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1140px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Cards */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header h2 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--isu-cardinal);
+    }
+
+    .reset-link {
+      background: none;
+      border: 1px solid var(--border-med);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .reset-link:hover {
+      border-color: var(--isu-cardinal);
+      color: var(--isu-cardinal);
+    }
+
+    .control-item {
+      margin-bottom: 13px;
+    }
+
+    .control-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .control-val {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--isu-cardinal);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"].isu-slider {
       -webkit-appearance: none;
-      appearance: none;
-      height: 20px;
-      width: 20px;
-      border-radius: 50%;
-      background: #C8102E;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-      margin-top: -6px;
-      transition: transform 0.12s ease, background-color 0.12s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-      background: #9E0B23;
-    }
-    input[type="range"].gold-slider::-webkit-slider-thumb {
-      background: #D99B16;
-    }
-    /* Custom scrollbar for clean tables */
-    ::-webkit-scrollbar {
-      width: 6px;
+      width: 100%;
       height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F1F5F9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #E2E4E8;
       border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].isu-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--isu-cardinal);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].isu-slider::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--isu-cardinal);
+      border: 2.5px solid #FFFFFF;
+      cursor: pointer;
+    }
+
+    .control-hint {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Campus Space & Parking Toggles */
+    .space-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .space-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .space-toggle:hover {
+      border-color: var(--isu-gold-dark);
+    }
+
+    .space-toggle input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--isu-cardinal);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .space-toggle-info {
+      font-size: 0.76rem;
+    }
+
+    .space-toggle-info strong {
+      display: block;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .space-toggle-info span {
+      color: var(--text-muted);
+      font-size: 0.71rem;
+    }
+
+    /* Staffing Forecast Pipeline Box */
+    .pipeline-chain {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--isu-cardinal-tint);
+      border: 1px solid rgba(200, 16, 46, 0.2);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .pipe-step {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .pipe-step .p-lbl {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pipe-step .p-val {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--isu-cardinal);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fleet Spare Ratio Gauge */
+    .fleet-gauge-track {
+      height: 11px;
+      background: #E2E4E8;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      margin: 7px 0;
+    }
+
+    .fleet-gauge-fill {
+      height: 100%;
+      background: var(--status-green);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .fleet-ceiling-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 85%;
+      width: 2px;
+      background: #1A1A1A;
+    }
+
+    .fleet-status-msg {
+      font-size: 0.73rem;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .fleet-ok {
+      background: var(--status-green-bg);
+      color: var(--status-green);
+    }
+
+    .fleet-warn {
+      background: var(--status-red-bg);
+      color: var(--status-red);
+    }
+
+    /* =========================================================================
+       4. RIGHT COLUMN: WMATA-STYLE SCHEMATIC MAP & REGISTRAR CLASS OVERLAY
+       ========================================================================= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .map-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .map-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .map-topbar h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .map-topbar p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .route-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .route-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-med);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s ease;
+    }
+
+    .route-filter-pill.dimmed {
+      opacity: 0.38;
+    }
+
+    .pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* WMATA-Style SVG Map Frame */
+    .wmata-frame {
+      position: relative;
+      width: 100%;
+      background: var(--bg-map);
+      border: 2px solid #D0D4DC;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    #wmataSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 490px;
+    }
+
+    .station-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: #1A1A1A;
+      pointer-events: none;
+    }
+
+    .station-sub {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 8.5px;
+      font-weight: 600;
+      fill: #4A4F55;
+      pointer-events: none;
+    }
+
+    .water-label {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 10px;
+      fill: #1D6E96;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .map-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-symbols {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sym-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    /* Registrar Class-Time Surge & Seat-Miles Utilization Chart */
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-header h2 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .chart-header p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .chart-legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .hourly-bars-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 195px;
+      padding: 18px 8px 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+
+    .hour-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      width: 100%;
+      justify-content: center;
+      height: 135px;
+    }
+
+    .bar-supply {
+      width: 38%;
+      background: #94A3B8;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .bar-demand {
+      width: 44%;
+      background: var(--isu-cardinal);
+      border-radius: 3px 3px 0 0;
+      transition: height 0.25s ease, background 0.2s ease;
+      position: relative;
+    }
+
+    .bar-demand.over-cap {
+      background: #DC2626;
+      box-shadow: 0 0 0 1.5px var(--isu-gold);
+    }
+
+    .bell-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: var(--isu-gold);
+      color: #1A1A1A;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    .hour-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    /* =========================================================================
+       5. 5-DOMAIN OPERATIONS & HR ANALYTICS TABS + DATA TABLE
+       ========================================================================= */
+    .domain-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .domain-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .domain-tab {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .domain-tab:hover {
+      color: var(--isu-cardinal);
+      border-color: var(--isu-cardinal);
+    }
+
+    .domain-tab.active {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+      border-color: var(--isu-cardinal);
+    }
+
+    .domain-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+    }
+
+    .mini-stat .m-lbl {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mini-stat .m-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    table.data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1.5px solid var(--border-med);
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    table.data-table tr:hover td {
+      background: #FAFAFB;
+    }
+
+    table.data-table tr.total-row td {
+      background: var(--isu-gold-tint);
+      border-top: 2px solid var(--isu-gold-dark);
+      border-bottom: none;
+      font-weight: 800;
+      color: #1A1A1A;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill-ok { background: var(--status-green-bg); color: var(--status-green); }
+    .pill-warn { background: var(--status-amber-bg); color: var(--status-amber); }
+    .pill-danger { background: var(--status-red-bg); color: var(--status-red); }
+
+    /* =========================================================================
+       6. FLEET CAPITAL, TRIPARTITE FUNDING & AMES WINTERIZATION MODULE (v4)
+       ========================================================================= */
+    .map-disclaimer-bar {
+      background: #FFFBEB;
+      border-top: 1px solid #FDE68A;
+      color: #78350F;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weather-toggle-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .weather-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .weather-btn.active {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+    }
+
+    .weather-btn.winter.active {
+      background: #0369A1;
+      color: #FFFFFF;
+    }
+
+    .capex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .capex-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tech-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .tech-card.beb {
+      border-left: 4px solid #0284C7;
+    }
+
+    .tech-card.diesel {
+      border-left: 4px solid #475569;
+    }
+
+    .tech-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .tech-title-row h3 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .tech-price-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      color: var(--isu-cardinal);
+    }
+
+    .tech-spec-list {
+      list-style: none;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tech-spec-list li strong {
+      color: var(--text-primary);
+    }
+
+    .funding-box {
+      background: var(--isu-gold-tint);
+      border: 1px solid var(--isu-gold);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .funding-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .funding-header h3 {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: #1A1A1A;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .funding-controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .partner-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .partner-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .partner-pill .pt-name {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .partner-pill .pt-amt {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .partner-pill .pt-sub {
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-cyred selection:text-white">
+<body>
 
-  <!-- Top Navigation / Header Bar -->
-  <header class="bg-slatex-900 text-white border-b-4 border-cygold sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <!-- CyRide Stylized Transit Badge -->
-        <div class="w-11 h-11 rounded-xl bg-cyred flex items-center justify-center shadow-inner border border-red-400/30 shrink-0">
-          <svg class="w-6 h-6 text-cygold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-6 4h4M6 3h12a2 2 0 012 2v11a2 2 0 01-2 2h-1l1 2v1h-2l-1-2H9l-1 2H6v-1l1-2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">CyRide Operations &amp; HR Labor Planner</h1>
-            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cygold text-slatex-900">
-              Ames, IA • ISU Enrollment Model
-            </span>
-          </div>
-          <p class="text-xs text-slate-300 mt-0.5">
-            Simulating student enrollment growth impact on route headways, operator staffing &amp; weekly operating labor budget (Excludes Capital Fleet Purchases)
-          </p>
-        </div>
+  <!-- ISU UTILITY BAR (Book Store Inspired) -->
+  <div class="isu-utility-strip">
+    City of Ames &amp; Iowa State University Transit Operations • <span>Zero-CapEx Labor &amp; Headway Modeling</span> • GTFS-rt + Registrar + Campus Space Integration
+  </div>
+
+  <!-- OFFICIAL ISU CARDINAL RED HEADER -->
+  <header class="isu-header">
+    <div class="isu-wordmark">
+      <div class="isu-crest">
+        <span class="line1">IOWA STATE</span>
+        <span class="line2">UNIVERSITY</span>
       </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2.5">
-        <button id="btnMethodology" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
-          <svg class="w-4 h-4 text-cygold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Methodology &amp; Math</span>
-        </button>
-
-        <button id="btnReset" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyred hover:bg-cyred-dark text-white shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Reset to Baseline</span>
-        </button>
+      <div class="app-title-block">
+        <h1>
+          CYRIDE OPERATIONS &amp; HR LABOR PLANNER
+          <span class="badge-v3">v4.0 • Ames Winterization &amp; Fleet CapEx</span>
+        </h1>
+        <p>Linking ISU Enrollment, Class Bell Schedules, Campus Space &amp; Winter Fleet Reliability to Headways &amp; Operator Payroll</p>
       </div>
     </div>
   </header>
 
-  <!-- Main Dashboard Grid -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- SECONDARY WHITE SUB-BAR WITH TERM SELECTOR & 2x-3x SPEED SLIDER -->
+  <nav class="sub-navbar" aria-label="Simulation Controls">
+    <div class="term-tabs">
+      <span class="term-tabs-label">Academic Term:</span>
+      <button type="button" class="term-btn active" data-term="fall">Fall Semester (1.28 rides/student)</button>
+      <button type="button" class="term-btn" data-term="spring">Spring Semester (1.22 rides/student)</button>
+      <button type="button" class="term-btn" data-term="summer">Summer Session (0.58 rides/student)</button>
+    </div>
 
-      <!-- LEFT SIDEBAR: Interactive Simulation Sliders & Parameters -->
-      <aside class="lg:col-span-4 space-y-5">
+    <div class="sim-speed-control">
+      <span class="live-dot" id="liveDot"></span>
+      <label for="sliderSimSpeed">GTFS-rt Live Sim Speed (2×–3×):</label>
+      <input type="range" id="sliderSimSpeed" min="1.0" max="3.0" step="0.1" value="2.4" />
+      <span class="speed-readout" id="valSimSpeed">2.4×</span>
+      <button type="button" class="pause-btn" id="btnToggleSim">Pause</button>
+    </div>
+  </nav>
 
-        <!-- Card 1: Enrollment & Ridership Driver -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyred">
-              <span class="w-2 h-2 rounded-full bg-cyred"></span>
-              1. Student Population Driver
-            </span>
-            <span id="badgeGrowthTag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyred-light text-cyred border border-red-200">
-              +10.0% Growth
-            </span>
+  <!-- MAIN WORKSPACE -->
+  <div class="container">
+
+    <!-- HEADLINE VIEW: THE 4 REQUESTED PRIMARY METRICS -->
+    <section class="headline-kpis" aria-label="Headline Operational Metrics">
+      <!-- 1. Ghost Trip Rate -->
+      <div class="kpi-card">
+        <div class="kpi-eyebrow">
+          <span>1. Ghost Trip Rate</span>
+          <span class="kpi-tag tag-red" id="tagGhostCause">No Driver: 64%</span>
+        </div>
+        <div class="kpi-main-num" id="kpiGhostRate">2.8%</div>
+        <div class="kpi-subtext" id="subGhostDetail">
+          <strong>34 dropped trips/wk</strong> • Breakdown: 24% • GPS/Feed: 12%
+        </div>
+      </div>
+
+      <!-- 2. Stop Pass-Ups -->
+      <div class="kpi-card gold-top">
+        <div class="kpi-eyebrow">
+          <span>2. Stop Pass-Ups (Full Buses)</span>
+          <span class="kpi-tag tag-amber" id="tagPassUpHotspot">Peak: Friley / MU</span>
+        </div>
+        <div class="kpi-main-num" id="kpiPassUps">118 / day</div>
+        <div class="kpi-subtext" id="subPassUpDetail">
+          Peak load at <strong>108% seated/standee cap</strong> during class bells
+        </div>
+      </div>
+
+      <!-- 3. Riders per Service Hour -->
+      <div class="kpi-card">
+        <div class="kpi-eyebrow">
+          <span>3. Riders per Service Hour</span>
+          <span class="kpi-tag tag-green" id="tagProdStatus">High Efficiency</span>
+        </div>
+        <div class="kpi-main-num" id="kpiRidersPerHr">46.4</div>
+        <div class="kpi-subtext" id="subRidersHrDetail">
+          Cost/Rider: <strong>$0.68</strong> • Paid vs. In-Service: <strong>1.12×</strong>
+        </div>
+      </div>
+
+      <!-- 4. Open Driver Shifts -->
+      <div class="kpi-card gold-top">
+        <div class="kpi-eyebrow">
+          <span>4. Open Driver Shifts</span>
+          <span class="kpi-tag tag-amber" id="tagOvertime">OT: 9.4%</span>
+        </div>
+        <div class="kpi-main-num" id="kpiOpenShifts">19 shifts/wk</div>
+        <div class="kpi-subtext" id="subOpenShiftsDetail">
+          <strong>14 in CDL training</strong> • Avg time-to-hire: <strong>34 days</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN BODY -->
+    <div class="main-grid">
+
+      <!-- LEFT SIDEBAR: DEMAND, CAMPUS SPACE, HR & FLEET CONTROLS -->
+      <aside class="sidebar">
+
+        <!-- Panel 1: ISU Enrollment & Term Demand -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>1. ISU Enrollment &amp; Demand</h2>
+            <button type="button" class="reset-link" id="btnResetAll">Reset</button>
           </div>
 
-          <div class="mb-4">
-            <div class="flex justify-between items-baseline mb-1.5">
-              <label for="sliderPopGrowth" class="text-sm font-semibold text-slate-700">ISU Student Enrollment Surge</label>
-              <span id="valPopGrowth" class="text-2xl font-extrabold text-cyred">+10%</span>
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderPopGrowth">Enrollment Growth (%)</label>
+              <span class="control-val" id="valPopGrowth">+12% (+3,600)</span>
             </div>
-            <input id="sliderPopGrowth" type="range" min="0" max="35" step="1" value="10" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
-              <span>0% (30,000)</span>
-              <span>+15% (34,500)</span>
-              <span>+35% (40,500)</span>
+            <input type="range" class="isu-slider" id="sliderPopGrowth" min="0" max="35" step="1" value="12" />
+            <div class="control-hint">
+              <span>Base: 30,000 ISU students</span>
+              <span id="hintTotalStudents">Total: 33,600</span>
             </div>
           </div>
 
-          <!-- Live Enrollment & Ridership Readout Box -->
-          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Baseline ISU Enrollment:</span>
-              <span class="font-semibold text-slate-700">30,000 students</span>
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderRidesPerStudent">Rides / Student / Day</label>
+              <span class="control-val" id="valRidesPerStudent">1.28 rides</span>
             </div>
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-500">Projected Enrollment:</span>
-              <span id="readoutNewStudents" class="font-bold text-slate-900">33,000 (+3,000)</span>
+            <input type="range" class="isu-slider" id="sliderRidesPerStudent" min="0.45" max="1.75" step="0.02" value="1.28" />
+            <div class="control-hint">
+              <span>Separates mode shift from headcount</span>
+              <span id="hintDailyBoardings">43,008 boardings/day</span>
             </div>
-            <div class="border-t border-slate-200 pt-2 flex justify-between items-center text-xs">
-              <span class="text-slate-500">Est. Daily Campus Trips Generated:</span>
-              <span id="readoutDailyTrips" class="font-bold text-cyred">+3,750 rides/day</span>
+          </div>
+
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderClassBunching">Registrar Bell Bunching</label>
+              <span class="control-val" id="valClassBunching">High (68% MWF)</span>
             </div>
-            <p class="text-[11px] text-slate-400 leading-snug">
-              *Assumes CyRide's ~1.25 average daily transit boardings per enrolled student on academic class days.
-            </p>
+            <input type="range" class="isu-slider" id="sliderClassBunching" min="30" max="90" step="2" value="68" />
+            <div class="control-hint">
+              <span>% of sections starting on :00/:10 bells</span>
+              <span>Drives class-change spikes</span>
+            </div>
           </div>
         </section>
 
-        <!-- Card 2: HR Wage & Fringe Benefits -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <span class="w-2 h-2 rounded-full bg-cygold-dark"></span>
-              2. HR Compensation &amp; Fringe
-            </span>
-            <span id="readoutFullyLoaded" class="text-xs font-bold text-slate-800 bg-cygold-light border border-amber-200 px-2.5 py-0.5 rounded-full">
-              $31.20 / hr loaded
-            </span>
+        <!-- Panel 2: Campus Space & Parking Scenarios -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>2. Campus Space &amp; Parking</h2>
+          </div>
+          <div class="space-toggle-list">
+            <label class="space-toggle">
+              <input type="checkbox" id="chkNewDorm" checked />
+              <div class="space-toggle-info">
+                <strong>+650 Beds: Frederiksen / North Housing</strong>
+                <span>Adds +780 daily boardings on #6 Brown &amp; #25 Gold</span>
+              </div>
+            </label>
+
+            <label class="space-toggle">
+              <input type="checkbox" id="chkLotClosure" />
+              <div class="space-toggle-info">
+                <strong>Iowa State Center Commuter Lot Closure</strong>
+                <span>Shifts +1,150 park-and-ride trips to #23 Orange &amp; #3 Blue</span>
+              </div>
+            </label>
+
+            <label class="space-toggle">
+              <input type="checkbox" id="chkNewAcademic" />
+              <div class="space-toggle-info">
+                <strong>+1,200 Classroom Seats (West Engineering)</strong>
+                <span>Concentrates :50 bell curb crowding at Beardshear / Friley</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Panel 3: HR Staffing & Payroll Forecast -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>3. HR Staffing &amp; Payroll Forecast</h2>
           </div>
 
-          <!-- Base Hourly Wage Slider -->
-          <div class="mb-4">
-            <div class="flex justify-between items-baseline mb-1">
-              <label for="sliderWage" class="text-sm font-semibold text-slate-700">Operator Base Hourly Wage</label>
-              <span id="valWage" class="text-lg font-extrabold text-slate-900">$24.00/hr</span>
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderHourlyWage">Operator Base Wage</label>
+              <span class="control-val" id="valHourlyWage">$22.89 / hr</span>
             </div>
-            <input id="sliderWage" type="range" min="20" max="32" step="0.5" value="24" class="w-full gold-slider" />
-            <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
-              <span>$20.00 (Entry)</span>
-              <span>$26.00</span>
-              <span>$32.00 (Senior)</span>
+            <input type="range" class="isu-slider" id="sliderHourlyWage" min="20" max="32" step="0.05" value="22.89" />
+            <div class="control-hint">
+              <span>CyRide entry: $22.89/hr</span>
+              <span id="hintLoadedRate">Loaded: $28.15/hr</span>
             </div>
           </div>
 
-          <!-- Fringe Benefits & Payroll Tax Multiplier -->
-          <div>
-            <div class="flex justify-between items-baseline mb-1">
-              <label for="sliderFringe" class="text-sm font-semibold text-slate-700">Fringe Benefits &amp; IPERS Rate</label>
-              <span id="valFringe" class="text-base font-bold text-slate-800">+30%</span>
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderPtShare">Student PT Operator Share</label>
+              <span class="control-val" id="valPtShare">65% PT / 35% FT</span>
             </div>
-            <input id="sliderFringe" type="range" min="20" max="40" step="1" value="30" class="w-full gold-slider" />
-            <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
-              <span>20% (Student PT Mix)</span>
-              <span>30% (Blended)</span>
-              <span>40% (Full FT)</span>
+            <input type="range" class="isu-slider" id="sliderPtShare" min="30" max="85" step="5" value="65" />
+            <div class="control-hint">
+              <span>PT: 18h/wk (14% fringe)</span>
+              <span>FT: 40h/wk (38% fringe)</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderCdlWeeks">Paid CDL Training + $1k Bonus</label>
+              <span class="control-val" id="valCdlWeeks">5 wks (25h/wk)</span>
+            </div>
+            <input type="range" class="isu-slider" id="sliderCdlWeeks" min="3" max="8" step="1" value="5" />
+          </div>
+
+          <div class="control-item">
+            <div class="control-top">
+              <label class="control-label" for="sliderDeadhead">Deadhead &amp; Layover Buffer</label>
+              <span class="control-val" id="valDeadhead">12%</span>
+            </div>
+            <input type="range" class="isu-slider" id="sliderDeadhead" min="5" max="20" step="1" value="12" />
+          </div>
+
+          <!-- Expected Riders -> Trips -> Service Hours -> Drivers -> Payroll -->
+          <div class="pipeline-chain">
+            <div class="pipe-step">
+              <div class="p-lbl">Added Service Hrs</div>
+              <div class="p-val" id="pipeServiceHrs">+695 hrs/wk</div>
+            </div>
+            <div class="pipe-step">
+              <div class="p-lbl">New Operators</div>
+              <div class="p-val" id="pipeNewDrivers">+27 Drivers</div>
+            </div>
+            <div class="pipe-step">
+              <div class="p-lbl">Weekly Payroll +&Delta;</div>
+              <div class="p-val" id="pipeWeeklyPayroll">+$19,564/wk</div>
+            </div>
+            <div class="pipe-step">
+              <div class="p-lbl">CDL &amp; Bonus Outlay</div>
+              <div class="p-val" id="pipeCdlCost">$104,050</div>
             </div>
           </div>
         </section>
 
-        <!-- Card 3: Service Window & Corridor Filter -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 space-y-4">
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-            <span class="w-2 h-2 rounded-full bg-slate-700"></span>
-            3. Service Schedule &amp; Route Filter
-          </span>
-
-          <!-- Operating Schedule Presets -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Operating Schedule Preset</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="presetWeekday"
-                class="preset-btn px-3 py-2 rounded-xl text-xs font-bold border-2 border-cyred bg-cyred-light text-cyred text-left transition">
-                <div>Academic Peak (M–F)</div>
-                <div class="text-[11px] font-normal text-slate-600 mt-0.5">5 days • 11 peak hrs/day</div>
-              </button>
-              <button type="button" id="presetFullWeek"
-                class="preset-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left transition">
-                <div>Full Campus Week</div>
-                <div class="text-[11px] font-normal text-slate-500 mt-0.5">7 days • 13.5 service hrs/day</div>
-              </button>
-            </div>
+        <!-- Panel 4: Fleet & Garage Spare-Ratio Gauge -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>4. Fleet &amp; Garage Capacity</h2>
           </div>
-
-          <!-- Daily Surge Service Hours Slider -->
-          <div>
-            <div class="flex justify-between items-baseline mb-1">
-              <label for="sliderDailyHours" class="text-sm font-semibold text-slate-700">Daily High-Frequency Hours</label>
-              <span id="valDailyHours" class="text-sm font-extrabold text-slate-900">11.0 hrs/day (<span id="valDaysPerWeek">5</span>d/wk)</span>
-            </div>
-            <input id="sliderDailyHours" type="range" min="6" max="16" step="0.5" value="11" class="w-full" />
+          <div class="control-top">
+            <span class="control-label">Peak Buses vs. 88-Bus Fleet</span>
+            <span class="control-val" id="valFleetPeak">64 / 88 (73%)</span>
           </div>
-
-          <!-- Corridor Selector Dropdown -->
-          <div>
-            <label for="selectRoute" class="block text-xs font-semibold text-slate-600 mb-1.5">Focus Corridor / Route Filter</label>
-            <select id="selectRoute"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyred">
-              <option value="ALL">All 6 Core CyRide Campus &amp; Ames Corridors</option>
-              <option value="23">#23 Orange — Iowa State Center / Campus Circulator</option>
-              <option value="1">#1 Red — West Ames / Lincoln Way / Campus</option>
-              <option value="2">#2 Green — North Grand / Mortensen</option>
-              <option value="3">#3 Blue — South Duff / Campus</option>
-              <option value="6">#6 Brown — Towers / Somerset / Research Park</option>
-              <option value="25">#25 Gold — Schilletter / University Village</option>
-            </select>
+          <div class="fleet-gauge-track">
+            <div class="fleet-gauge-fill" id="fleetFillBar" style="width: 73%;"></div>
+            <div class="fleet-ceiling-marker" title="85% FTA Spare-Ratio Ceiling (75 Buses)"></div>
+          </div>
+          <div class="control-hint">
+            <span>Garage bays: 90 indoor</span>
+            <span id="hintSpareCeiling">85% Ceiling: 75 buses</span>
+          </div>
+          <div class="fleet-status-msg fleet-ok" id="fleetStatusBox">
+            11 spare buses available before 85% FTA ceiling ($0 new bus capex).
           </div>
         </section>
 
       </aside>
 
-      <!-- RIGHT MAIN ANALYTICS COLUMN -->
-      <div class="lg:col-span-8 space-y-6">
+      <!-- RIGHT COLUMN: WMATA-STYLE SCHEMATIC MAP, CLASS BELL CHART, DIESEL VS BEB & 5-DOMAIN TABLE -->
+      <div class="right-column">
 
-        <!-- Executive Scenario Narrative Banner -->
-        <div class="bg-white rounded-2xl shadow-sm border-l-4 border-cyred border-y border-r border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-cyred mb-1">Live Executive Scenario Summary</div>
-            <p id="narrativeSummary" class="text-sm sm:text-base text-slate-700 leading-relaxed">
-              A <strong class="text-slate-900">+10% ISU enrollment increase (+3,000 students)</strong> requires tightening peak bus intervals so buses arrive sooner, adding <strong class="text-cyred">6 buses</strong> into active peak rotation (from existing spare fleet) and <strong class="text-slate-900">10 additional operators</strong> at <strong class="text-slate-900">$13,182/week</strong> in incremental labor.
-            </p>
-          </div>
-          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-right">
-            <div class="text-[11px] font-semibold uppercase text-slate-400">Capital Fleet Cost</div>
-            <div class="text-sm font-extrabold text-emerald-700">$0 (Spare Ratio Utilized)</div>
-            <div class="text-[11px] text-slate-500">Labor-only operational model</div>
-          </div>
-        </div>
-
-        <!-- 4 KPI SUMMARY CARDS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-
-          <!-- KPI 1: Ridership Surge -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Ridership Surge</span>
-              <span class="p-1.5 rounded-lg bg-red-50 text-cyred">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </span>
-            </div>
-            <div class="my-2">
-              <div id="kpiAddedRides" class="text-2xl font-extrabold text-slate-900">+3,750</div>
-              <div id="kpiTotalRides" class="text-xs font-medium text-slate-500 mt-0.5">41,250 total daily rides</div>
-            </div>
-            <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-cyred">
-              <span id="kpiAddedStudents">+3,000 ISU students</span>
-            </div>
-          </div>
-
-          <!-- KPI 2: Adjusted Peak Headway (How much sooner buses run) -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Avg Peak Headway</span>
-              <span class="p-1.5 rounded-lg bg-amber-50 text-cygold-dark">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </span>
-            </div>
-            <div class="my-2">
-              <div class="flex items-baseline gap-1.5">
-                <span id="kpiNewHeadway" class="text-2xl font-extrabold text-slate-900">9.2 min</span>
-                <span id="kpiBaseHeadway" class="text-xs font-semibold text-slate-400 line-through">10.4 min</span>
-              </div>
-              <div id="kpiHeadwayNote" class="text-xs font-medium text-slate-500 mt-0.5">#23 Orange: 5.0 → 4.3 min</div>
-            </div>
-            <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-amber-700">
-              <span id="kpiHeadwayDelta">Buses arrive 1.2 min sooner</span>
-            </div>
-          </div>
-
-          <!-- KPI 3: Additional Bus Operators Needed -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Added Operators</span>
-              <span class="p-1.5 rounded-lg bg-slate-100 text-slate-700">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              </span>
-            </div>
-            <div class="my-2">
-              <div id="kpiAddedOperators" class="text-2xl font-extrabold text-slate-900">+10 Drivers</div>
-              <div id="kpiOperatorMix" class="text-xs font-medium text-slate-500 mt-0.5">4 Full-Time + 12 Student PT</div>
-            </div>
-            <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-600">
-              <span id="kpiAddedRevHours">+330 weekly rev. hrs</span>
-            </div>
-          </div>
-
-          <!-- KPI 4: Weekly Labor Budget Impact -->
-          <div class="bg-slatex-900 text-white rounded-2xl shadow-sm border border-slate-800 p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-cygold">Weekly Labor Delta</span>
-              <span class="p-1.5 rounded-lg bg-slate-800 text-cygold">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </span>
-            </div>
-            <div class="my-2">
-              <div id="kpiWeeklyCostDelta" class="text-2xl font-extrabold text-white">+$12,870<span class="text-xs font-normal text-slate-300">/wk</span></div>
-              <div id="kpiTotalWeeklyBudget" class="text-xs font-medium text-slate-300 mt-0.5">Total: $104,247/wk</div>
-            </div>
-            <div class="pt-2 border-t border-slate-800 text-[11px] font-semibold text-cygold">
-              <span id="kpiAcademicYearDelta">+$411,840 / 32-wk Academic Yr</span>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- CHARTS ROW -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Chart 1: Weekly Labor Cost Breakdown by Route -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <div class="flex items-start justify-between mb-3">
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">Weekly Labor Budget by Corridor</h2>
-                <p class="text-xs text-slate-500">Baseline weekly operator payroll vs. enrollment surge increment</p>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">$/Week</span>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="chartLaborCost"></canvas>
-            </div>
-          </div>
-
-          <!-- Chart 2: Headway Compression Curve -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <div class="flex items-start justify-between mb-3">
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">Headway Compression Curve</h2>
-                <p class="text-xs text-slate-500">Minutes between buses as student enrollment scales (0% to +35%)</p>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800">Lower = Sooner</span>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="chartHeadwayCurve"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- ROUTE-BY-ROUTE FREQUENCY & LABOR BREAKDOWN TABLE -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- WMATA-STYLE SCHEMATIC AMES TRANSIT MAP -->
+        <section class="map-card">
+          <div class="map-topbar">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Route-by-Route Frequency &amp; HR Staffing Breakdown</h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                How enrollment demand tightens bus intervals (headways) and translates into weekly operator hours &amp; payroll
-              </p>
+              <h2>CyRide Schematic System Map — Ames &amp; Iowa State Campus</h2>
+              <p>Click any corridor pill to isolate route • Solid dots = Scheduled buses • Pulsing gold/red rings = Injected Ghost Buses</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
-              Relief &amp; Deadhead Factor: <strong class="text-slate-900">1.25×</strong>
-            </span>
+            <div class="route-pills" id="routeFilterPills">
+              <!-- Populated by JS -->
+            </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-4">CyRide Route &amp; Corridor</th>
-                  <th class="py-3 px-3 text-right">Base Headway</th>
-                  <th class="py-3 px-3 text-right">New Headway</th>
-                  <th class="py-3 px-3 text-center">Buses in Service</th>
-                  <th class="py-3 px-3 text-right">Added Wkly Hrs</th>
-                  <th class="py-3 px-3 text-right">Added Operators</th>
-                  <th class="py-3 px-4 text-right">Weekly Labor +Δ</th>
-                </tr>
-              </thead>
-              <tbody id="routeTableBody" class="divide-y divide-slate-100 text-sm">
-                <!-- Populated dynamically via JS -->
-              </tbody>
-              <tfoot id="routeTableFoot" class="bg-slate-900 text-white text-xs font-bold">
-                <!-- Totals populated dynamically via JS -->
-              </tfoot>
+          <div class="wmata-frame">
+            <svg id="wmataSvg" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WMATA-style schematic transit map of CyRide routes in Ames, Iowa">
+              <!-- Background -->
+              <rect width="960" height="520" fill="#EFEFEF" />
+
+              <!-- Campus & Park Green Zones (WMATA Parkland Style) -->
+              <polygon points="365,195 535,195 555,295 515,355 375,355 355,280" fill="#B8D89C" opacity="0.72" />
+              <polygon points="620,45 770,45 770,135 650,135" fill="#B8D89C" opacity="0.55" />
+              <polygon points="415,430 565,430 565,500 415,500" fill="#B8D89C" opacity="0.55" />
+
+              <!-- Stylized Waterways: Ioway Creek & Lake LaVerne (WMATA Potomac/Anacostia Style) -->
+              <path d="M 555,0 L 555,140 L 635,220 L 635,385 L 705,455 L 705,520" fill="none" stroke="#79C2E6" stroke-width="22" stroke-linejoin="round" />
+              <ellipse cx="412" cy="332" rx="22" ry="9" fill="#79C2E6" />
+              <text x="646" y="295" class="water-label" transform="rotate(90 646,295)">Ioway Creek</text>
+              <text x="386" y="348" class="water-label" style="font-size:8.5px;">Lake LaVerne</text>
+
+              <!-- City Boundary / Hwy 30 & I-35 Subtle Reference Lines -->
+              <line x1="20" y1="422" x2="940" y2="422" stroke="#D2D6DC" stroke-width="4" stroke-dasharray="6,4" />
+              <text x="845" y="415" class="station-sub">US HWY 30</text>
+              <line x1="835" y1="15" x2="835" y2="505" stroke="#D2D6DC" stroke-width="4" stroke-dasharray="6,4" />
+              <text x="842" y="32" class="station-sub">I-35</text>
+
+              <!-- Layer 1: Thick Colored Route Corridors (45° / 90° WMATA Geometry) -->
+              <g id="svgRoutesLayer"></g>
+
+              <!-- Layer 2: WMATA Station Circles & Double-Ring Transfer Hubs -->
+              <g id="svgStationsLayer"></g>
+
+              <!-- Layer 3: Station & Campus Landmark Labels -->
+              <g id="svgLabelsLayer"></g>
+
+              <!-- Layer 4: Live Animated Scheduled & Ghost Buses -->
+              <g id="svgBusesLayer"></g>
+            </svg>
+
+            <div class="map-legend-bar">
+              <div class="legend-symbols">
+                <span class="sym-item">
+                  <svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"/><circle cx="8" cy="8" r="2.5" fill="#1A1A1A"/></svg>
+                  Major Transfer Hub
+                </span>
+                <span class="sym-item">
+                  <svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.2"/></svg>
+                  Corridor Stop
+                </span>
+                <span class="sym-item">
+                  <svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#C8102E" stroke="#FFFFFF" stroke-width="2"/></svg>
+                  Scheduled Bus
+                </span>
+                <span class="sym-item">
+                  <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#F1BE48" fill-opacity="0.35" stroke="#1A1A1A" stroke-width="2" stroke-dasharray="3,2"/><circle cx="9" cy="9" r="3.5" fill="#C8102E"/></svg>
+                  Injected Ghost Bus (+Labor)
+                </span>
+              </div>
+              <div id="mapLiveReadout" style="font-weight:700; color:#1A1A1A;">
+                Active Fleet: 54 Scheduled + 10 Ghost Buses
+              </div>
+            </div>
+
+            <!-- EXPLICIT MAP DISCLAIMER -->
+            <div class="map-disclaimer-bar">
+              <span>&#9888; Disclaimer: Schematic map is not to scale and is for illustrative purposes only, not 1 to 1.</span>
+              <span>Corridors stylized after WMATA transit diagram conventions</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIESEL VS. BATTERY-ELECTRIC WINTERIZATION & TRIPARTITE CAPITAL FUNDING MODULE -->
+        <section class="chart-card" aria-label="Fleet Capital and Winterization Reliability">
+          <div class="chart-header">
+            <div>
+              <h2>Diesel vs. Battery-Electric: Winterization Reliability &amp; Tripartite Capital Funding</h2>
+              <p>Evaluates long-term Ames sub-zero winter durability, depot charging infrastructure, and FTA + local partner cost-sharing</p>
+            </div>
+            <div class="weather-toggle-group" role="group" aria-label="Ames Weather Condition">
+              <button type="button" class="weather-btn active" data-weather="mild">Standard Weather (35°F–75°F)</button>
+              <button type="button" class="weather-btn winter" data-weather="winter">&#10052; Sub-Zero Iowa Winter (-10°F–15°F)</button>
+            </div>
+          </div>
+
+          <!-- Side-by-Side 12-Year Lifecycle & Ames Winterization Comparison -->
+          <div class="capex-grid">
+            <!-- Battery-Electric Bus Card -->
+            <div class="tech-card beb">
+              <div class="tech-title-row">
+                <h3>Battery-Electric Bus (40-ft BEB)</h3>
+                <span class="tech-price-badge">$860k – $1.20M / bus</span>
+              </div>
+              <ul class="tech-spec-list">
+                <li><strong>CyRide Cost Reality:</strong> Initial 2 CyRide BEBs cost ~$860k each; current inflation &amp; supply-chain pricing is ~$1.20M per bus.</li>
+                <li><strong>Ames Winterization Penalty:</strong> Sub-zero cabin heating cuts battery range by <strong>25%–35%</strong> unless fitted with an auxiliary diesel-fired Webasto heater; cold-soak reduces regenerative braking.</li>
+                <li><strong>Depot &amp; Grid Upgrade:</strong> Requires indoor heated storage bays &amp; high-power depot chargers (part of CyRide's $14.6M FTA facility expansion) plus 3–5 hr overnight charge windows.</li>
+                <li><strong>12-Yr Lifecycle Tradeoff:</strong> ~45% lower routine brake/drivetrain wear (no transmission/DPF), but requires a mid-life battery pack refurbishment (~Yr 7–8).</li>
+              </ul>
+            </div>
+
+            <!-- Clean Diesel / B100 Card -->
+            <div class="tech-card diesel">
+              <div class="tech-title-row">
+                <h3>Clean Diesel / B100 Biodiesel Bus (40-ft)</h3>
+                <span class="tech-price-badge">$550k – $600k / bus</span>
+              </div>
+              <ul class="tech-spec-list">
+                <li><strong>CyRide Cost Reality:</strong> Roughly half the upfront capital cost of a new electric coach ($550k–$600k), stretching local match dollars nearly 2× further.</li>
+                <li><strong>Ames Winterization Resilience:</strong> Zero range loss in -10°F blizzards; engine waste heat warms cabin naturally, and buses refuel in <strong>8 minutes</strong> for back-to-back 14-hr campus blocks.</li>
+                <li><strong>Cold-Weather Requirements:</strong> Requires indoor heated garage storage or block heaters plus winterized #1 ULSD / anti-gel additives to prevent fuel gelling.</li>
+                <li><strong>12-Yr Lifecycle Tradeoff:</strong> Higher routine engine, turbo, transmission &amp; exhaust aftertreatment (DPF/DEF) maintenance over a 12–15 yr service life, plus diesel price volatility.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tripartite Funding & Fleet Expansion Cost-Share Calculator -->
+          <div class="funding-box">
+            <div class="funding-header">
+              <h3>If Fleet Ceiling Is Breached: Federal Grant + Tripartite Local Funding Split</h3>
+              <span style="font-size:0.74rem; font-weight:800; color:#9E0B22;" id="capexTriggerBadge">
+                Status: Within 85% Spare Ceiling ($0 New Bus Purchase Needed)
+              </span>
+            </div>
+
+            <div class="funding-controls-row">
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderBebShare">Fleet Electric Mix (% BEB vs Diesel)</label>
+                  <span class="control-val" id="valBebShare">25% BEB / 75% Diesel</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderBebShare" min="0" max="100" step="5" value="25" />
+                <div class="control-hint">
+                  <span>Impacts winter range reserve &amp; breakdown rate</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderBebPrice">Current BEB Unit Price ($M)</label>
+                  <span class="control-val" id="valBebPrice">$1.15M</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderBebPrice" min="0.86" max="1.25" step="0.02" value="1.15" />
+                <div class="control-hint">
+                  <span>CyRide 1st order: $0.86M • Current: ~$1.20M</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderFtaMatch">Federal FTA Grant Match (%)</label>
+                  <span class="control-val" id="valFtaMatch">80% FTA / 20% Local</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderFtaMatch" min="75" max="85" step="5" value="80" />
+                <div class="control-hint">
+                  <span>FTA Sec. 5339 / Low-No Grant Share</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="partner-cards">
+              <div class="partner-pill">
+                <div class="pt-name">Buses Over Ceiling</div>
+                <div class="pt-amt" id="capBusesNeeded">0 Buses ($0)</div>
+                <div class="pt-sub" id="capBlendedUnit">Blended unit: $721k/bus</div>
+              </div>
+              <div class="partner-pill">
+                <div class="pt-name">Federal FTA Grant</div>
+                <div class="pt-amt" id="capFtaAmt" style="color:#15803D;">$0</div>
+                <div class="pt-sub" id="capFtaPctSub">80% federal capital share</div>
+              </div>
+              <div class="partner-pill">
+                <div class="pt-name">ISU Students (Fees)</div>
+                <div class="pt-amt" id="capStudentAmt" style="color:#C8102E;">$0</div>
+                <div class="pt-sub">~56% of local partner match</div>
+              </div>
+              <div class="partner-pill">
+                <div class="pt-name">City of Ames</div>
+                <div class="pt-amt" id="capCityAmt">$0</div>
+                <div class="pt-sub">~26% of local partner match</div>
+              </div>
+              <div class="partner-pill">
+                <div class="pt-name">Iowa State Univ.</div>
+                <div class="pt-amt" id="capIsuAmt">$0</div>
+                <div class="pt-sub">~18% of local partner match</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGISTRAR CLASS BELL TIMES VS. SEAT-MILES SUPPLIED OVERLAY -->
+        <section class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h2>Registrar Class-Time Boarding Overlay vs. Seat-Miles Supplied</h2>
+              <p>Distinguishes schedule-driven class bell spikes (:50 / :10 bells) from true bus capacity shortages</p>
+            </div>
+            <div class="chart-legend-inline">
+              <span style="color:#64748B;">&#9632; Seat Capacity Supplied</span>
+              <span style="color:#C8102E;">&#9632; Expected Student Demand</span>
+              <span style="background:#F1BE48; color:#1A1A1A; padding:1px 6px; border-radius:3px;">BELL = Class Change Peak</span>
+            </div>
+          </div>
+
+          <div class="hourly-bars-grid" id="hourlyBellChart">
+            <!-- 12 Hourly Columns (7 AM to 6 PM) populated by JS -->
+          </div>
+        </section>
+
+        <!-- 5-DOMAIN OPERATIONS & HR DATA TABLE -->
+        <section class="domain-card">
+          <div class="domain-tabs" role="tablist">
+            <button type="button" class="domain-tab active" data-domain="reliability">1. Reliability &amp; Ghost Trips</button>
+            <button type="button" class="domain-tab" data-domain="crowding">2. Crowding &amp; Pass-Ups</button>
+            <button type="button" class="domain-tab" data-domain="staffing">3. HR Staffing &amp; Training</button>
+            <button type="button" class="domain-tab" data-domain="cost">4. Cost &amp; Productivity</button>
+            <button type="button" class="domain-tab" data-domain="fleet">5. Fleet &amp; Curb Space</button>
+          </div>
+
+          <div class="domain-summary-strip" id="domainSummaryStrip">
+            <!-- Populated dynamically per selected tab -->
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead id="domainTableHead"></thead>
+              <tbody id="domainTableBody"></tbody>
             </table>
           </div>
         </section>
 
       </div>
     </div>
-  </main>
-
-  <!-- METHODOLOGY & ASSUMPTIONS MODAL -->
-  <div id="methodologyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden animate-fadeIn">
-      <div class="bg-slatex-900 text-white px-6 py-4 flex items-center justify-between border-b-4 border-cygold">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-cygold"></span>
-          <h3 class="text-base font-bold">Transit Scheduling &amp; HR Labor Methodology</h3>
-        </div>
-        <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4 text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
-        <p class="text-slate-600">
-          This dashboard models the operational cascade from <strong>Iowa State University (ISU) student population growth</strong> to <strong>CyRide route frequency</strong> and <strong>weekly operator payroll</strong> in Ames, Iowa:
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold uppercase text-cyred mb-1">1. Demand &amp; Fleet Allocation</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Baseline enrollment is set at <strong>30,000 students</strong> (~37,500 daily CyRide trips). As student ridership grows, CyRide deploys existing spare-ratio buses onto high-load corridors to prevent crush-load pass-ups:
-              <code class="block mt-1.5 bg-white px-2 py-1 rounded border border-slate-200 text-[11px] font-mono text-slate-800">
-                Active Buses = ceil(Base Buses × (1 + Growth% × Elasticity))
-              </code>
-            </p>
-          </div>
-
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold uppercase text-cyred mb-1">2. Headway Compression</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Adding buses onto a fixed round-trip loop (cycle time) directly reduces the minutes between bus arrivals (headway), meaning buses run sooner:
-              <code class="block mt-1.5 bg-white px-2 py-1 rounded border border-slate-200 text-[11px] font-mono text-slate-800">
-                Headway (min) = Route Cycle Time ÷ Active Buses
-              </code>
-            </p>
-          </div>
-
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold uppercase text-cyred mb-1">3. Paid Labor &amp; Relief Factor (1.25×)</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Transit agencies pay for more than wheel-turning time. A <strong>1.25× relief &amp; deadhead multiplier</strong> accounts for garage pull-out/pull-in, pre-trip inspections, layover recovery, and sick/training coverage:
-              <code class="block mt-1.5 bg-white px-2 py-1 rounded border border-slate-200 text-[11px] font-mono text-slate-800">
-                Paid Hrs = Added Buses × Hrs/Day × Days/Wk × 1.25
-              </code>
-            </p>
-          </div>
-
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold uppercase text-cyred mb-1">4. HR Staffing &amp; Weekly Payroll</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              CyRide relies heavily on ISU student part-time drivers (~18 hrs/wk) alongside full-time career operators (40 hrs/wk). Added hours convert to headcount (blended ~26 hrs/operator/wk) multiplied by loaded hourly wage (Base × [1 + Fringe%]).
-            </p>
-          </div>
-        </div>
-
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-          <strong>Presentation Note on Fleet Capital:</strong> Per project scope, this simulation isolates <em>operational labor costs</em> by assuming CyRide absorbs peak bus additions using its existing spare bus fleet (~18–20% FTA spare ratio) rather than purchasing new $600k+ transit coaches.
-        </div>
-      </div>
-
-      <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
-        <button id="btnCloseModalBottom" type="button"
-          class="px-4 py-2 rounded-xl text-xs font-bold bg-cyred hover:bg-cyred-dark text-white transition">
-          Got It — Return to Dashboard
-        </button>
-      </div>
-    </div>
   </div>
 
-  <!-- Application Logic -->
   <script>
-    // =========================================================================
-    // 1. CYRIDE CORE CORRIDOR DATASET (AMES, IOWA)
-    // =========================================================================
-    // Realistic CyRide route parameters:
-    // cycleMinutes: round-trip loop duration in minutes
-    // baseBuses: baseline peak buses assigned to route
-    // elasticity: sensitivity of route demand to student enrollment surge (campus circulators > neighborhood routes)
-    const CYRIDE_ROUTES = [
+    /* =========================================================================
+       1. CYRIDE CORRIDORS & WMATA-STYLE 45° / 90° SCHEMATIC GEOMETRY
+       ========================================================================= */
+    const TOTAL_FLEET = 88;
+    const BASE_ENROLLMENT = 30000;
+
+    const ROUTES = [
       {
-        id: '23',
-        code: '#23 Orange',
-        name: 'Iowa State Center / Campus Circulator',
-        badgeBg: 'bg-orange-100 text-orange-800 border-orange-300',
-        dotColor: '#EA580C',
-        cycleMinutes: 30,
-        baseBuses: 6, // 30 / 6 = 5.0 min baseline headway
-        elasticity: 1.25,
-        dailyShare: 0.31
+        id: "23",
+        code: "#23 Orange",
+        name: "ISU Center / Central Campus Circulator",
+        color: "#F37021",
+        cycleMin: 30,
+        baseBuses: 12,
+        dailyHours: 13.5,
+        elasticity: 1.35,
+        busCapacity: 65,
+        busiestStop: "Beardshear Hall / Central Campus",
+        curbBays: "3 bays (100% saturated at :50 bells)",
+        speed: 0.0014,
+        // Closed WMATA-style rounded octagonal loop around Central Campus
+        coords: [
+          [420, 390], [390, 360], [390, 235], [420, 205],
+          [505, 205], [535, 235], [535, 360], [505, 390], [420, 390]
+        ]
       },
       {
-        id: '1',
-        code: '#1 Red',
-        name: 'West Ames / Lincoln Way / Campus',
-        badgeBg: 'bg-red-100 text-red-800 border-red-300',
-        dotColor: '#C8102E',
-        cycleMinutes: 60,
-        baseBuses: 8, // 60 / 8 = 7.5 min baseline headway
+        id: "1",
+        code: "#1 Red",
+        name: "West Ames — Campus — North Grand Mall",
+        color: "#D9232E",
+        cycleMin: 60,
+        baseBuses: 12,
+        dailyHours: 14.5,
         elasticity: 1.15,
-        dailyShare: 0.24
+        busCapacity: 65,
+        busiestStop: "Memorial Union (Lincoln Way)",
+        curbBays: "2 bays (92% peak occupancy)",
+        speed: 0.00095,
+        coords: [
+          [75, 305], [270, 305], [375, 305], [460, 305],
+          [495, 270], [495, 135], [545, 85], [610, 85],
+          [545, 85], [495, 135], [495, 270], [460, 305],
+          [375, 305], [270, 305], [75, 305]
+        ]
       },
       {
-        id: '2',
-        code: '#2 Green',
-        name: 'North Grand / Mortensen / Campus',
-        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-        dotColor: '#059669',
-        cycleMinutes: 60,
-        baseBuses: 6, // 60 / 6 = 10.0 min baseline headway
-        elasticity: 1.05,
-        dailyShare: 0.16
+        id: "2",
+        code: "#2 Green",
+        name: "Mortensen / West Ames — Downtown Ames",
+        color: "#009E49",
+        cycleMin: 60,
+        baseBuses: 9,
+        dailyHours: 13.5,
+        elasticity: 1.0,
+        busCapacity: 60,
+        busiestStop: "Campustown (Welch & Lincoln)",
+        curbBays: "2 bays (84% peak occupancy)",
+        speed: 0.0009,
+        coords: [
+          [110, 375], [250, 375], [320, 317], [460, 317],
+          [685, 317], [860, 317],
+          [685, 317], [460, 317], [320, 317], [250, 375], [110, 375]
+        ]
       },
       {
-        id: '3',
-        code: '#3 Blue',
-        name: 'South Duff / Campus',
-        badgeBg: 'bg-blue-100 text-blue-800 border-blue-300',
-        dotColor: '#2563EB',
-        cycleMinutes: 60,
-        baseBuses: 5, // 60 / 5 = 12.0 min baseline headway
-        elasticity: 1.00,
-        dailyShare: 0.12
+        id: "3",
+        code: "#3 Blue",
+        name: "South Duff — ISU Campus",
+        color: "#0076BD",
+        cycleMin: 50,
+        baseBuses: 8,
+        dailyHours: 13.0,
+        elasticity: 1.08,
+        busCapacity: 60,
+        busiestStop: "Iowa State Center / S. Duff",
+        curbBays: "2 bays (78% peak occupancy)",
+        speed: 0.0010,
+        coords: [
+          [685, 485], [685, 375], [630, 329], [460, 329],
+          [402, 270], [402, 235],
+          [402, 270], [460, 329], [630, 329], [685, 375], [685, 485]
+        ]
       },
       {
-        id: '6',
-        code: '#6 Brown',
-        name: 'Towers / Somerset / Research Park',
-        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
-        dotColor: '#92400E',
-        cycleMinutes: 48,
-        baseBuses: 4, // 48 / 4 = 12.0 min baseline headway
-        elasticity: 0.95,
-        dailyShare: 0.10
+        id: "6",
+        code: "#6 Brown",
+        name: "Research Park / Towers — N. Grand Mall",
+        color: "#8C5828",
+        cycleMin: 60,
+        baseBuses: 8,
+        dailyHours: 12.5,
+        elasticity: 1.12,
+        busCapacity: 60,
+        busiestStop: "Frederiksen Court Hub",
+        curbBays: "2 bays (88% peak occupancy)",
+        speed: 0.00092,
+        coords: [
+          [460, 485], [355, 380], [355, 290], [402, 243],
+          [482, 163], [482, 125], [535, 73], [610, 73],
+          [535, 73], [482, 125], [482, 163], [402, 243],
+          [355, 290], [355, 380], [460, 485]
+        ]
       },
       {
-        id: '25',
-        code: '#25 Gold',
-        name: 'Schilletter / University Village',
-        badgeBg: 'bg-yellow-100 text-yellow-900 border-yellow-300',
-        dotColor: '#CA8A04',
-        cycleMinutes: 30,
-        baseBuses: 2, // 30 / 2 = 15.0 min baseline headway
-        elasticity: 1.10,
-        dailyShare: 0.07
+        id: "25",
+        code: "#25 Gold",
+        name: "Schilletter / Univ. Village — Campus",
+        color: "#F1BE48",
+        cycleMin: 35,
+        baseBuses: 5,
+        dailyHours: 12.0,
+        elasticity: 1.25,
+        busCapacity: 55,
+        busiestStop: "Schilletter / SUV Terminal",
+        curbBays: "1 pull-off bay (91% peak)",
+        speed: 0.00125,
+        coords: [
+          [370, 58], [440, 128], [470, 158], [470, 215],
+          [460, 293],
+          [470, 215], [470, 158], [440, 128], [370, 58]
+        ]
       }
     ];
 
-    // Operational Constants
-    const BASELINE_STUDENTS = 30000;
-    const TRIPS_PER_STUDENT_PER_DAY = 1.25;
-    const RELIEF_DEADHEAD_FACTOR = 1.25; // Accounts for pull-out/in, layovers, training & sick coverage
-    const AVG_WEEKLY_HOURS_PER_OPERATOR = 26; // Blended CyRide mix (~40 hr FT + ~18 hr ISU student PT)
-    const ACADEMIC_WEEKS_PER_YEAR = 32;
+    // WMATA-style stations & double-ring transfer hubs
+    const STATIONS = [
+      { x: 402, y: 235, name: "Beardshear Hall", sub: "Central Campus", hub: true, lx: -112, ly: -8 },
+      { x: 460, y: 315, name: "Memorial Union", sub: "Campustown Transfer", hub: true, lx: -45, ly: 32 },
+      { x: 375, y: 305, name: "Friley / Welch Ave", sub: "", hub: false, lx: -102, ly: -12 },
+      { x: 535, y: 255, name: "Lied Rec / CyRide HQ", sub: "N. Univ Blvd", hub: false, lx: 14, ly: 4 },
+      { x: 460, y: 390, name: "Iowa State Center", sub: "Commuter Lot", hub: true, lx: 14, ly: 6 },
+      { x: 482, y: 158, name: "Frederiksen Court", sub: "North Housing", hub: true, lx: 14, ly: 4 },
+      { x: 370, y: 58,  name: "Schilletter / SUV", sub: "", hub: false, lx: -105, ly: -6 },
+      { x: 610, y: 80,  name: "North Grand Mall", sub: "North Terminal", hub: true, lx: 14, ly: 4 },
+      { x: 270, y: 305, name: "State Ave", sub: "", hub: false, lx: -25, ly: -14 },
+      { x: 75,  y: 305, name: "West Ames (Lincoln)", sub: "", hub: false, lx: -10, ly: -14 },
+      { x: 110, y: 375, name: "Mortensen / Tripp", sub: "", hub: false, lx: -10, ly: 18 },
+      { x: 355, y: 380, name: "Towers Residence", sub: "", hub: false, lx: -108, ly: 6 },
+      { x: 460, y: 485, name: "ISU Research Park", sub: "", hub: false, lx: 14, ly: 4 },
+      { x: 685, y: 317, name: "Duff & Lincoln Way", sub: "", hub: false, lx: 12, ly: -10 },
+      { x: 860, y: 317, name: "Downtown Ames", sub: "City Hall / Main St", hub: true, lx: -45, ly: -16 },
+      { x: 685, y: 485, name: "South Duff Retail", sub: "", hub: false, lx: 14, ly: 4 }
+    ];
 
-    // Application State
+    // Registrar Class Bell Hourly Profile (7 AM to 6 PM)
+    const HOURLY_PROFILE = [
+      { hour: "7a",  bell: "7:50", demandWeight: 0.62, supplyWeight: 0.78 },
+      { hour: "8a",  bell: "8:50", demandWeight: 1.05, supplyWeight: 0.95 },
+      { hour: "9a",  bell: "9:50", demandWeight: 1.18, supplyWeight: 1.00 },
+      { hour: "10a", bell: "10:50",demandWeight: 1.12, supplyWeight: 1.00 },
+      { hour: "11a", bell: "11:50",demandWeight: 1.24, supplyWeight: 1.00 },
+      { hour: "12p", bell: "12:50",demandWeight: 1.15, supplyWeight: 1.00 },
+      { hour: "1p",  bell: "",     demandWeight: 0.84, supplyWeight: 0.92 },
+      { hour: "2p",  bell: "2:10", demandWeight: 1.08, supplyWeight: 0.96 },
+      { hour: "3p",  bell: "3:40", demandWeight: 1.16, supplyWeight: 1.00 },
+      { hour: "4p",  bell: "",     demandWeight: 0.95, supplyWeight: 0.96 },
+      { hour: "5p",  bell: "5:10", demandWeight: 1.06, supplyWeight: 0.92 },
+      { hour: "6p",  bell: "",     demandWeight: 0.58, supplyWeight: 0.72 }
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE
+       ========================================================================= */
     const state = {
-      popGrowthPct: 10,     // % increase in ISU student population
-      baseWage: 24.0,       // $/hr operator base wage
-      fringePct: 30,        // % fringe benefits & IPERS
-      dailyHours: 11.0,     // Peak/high-frequency service hours per day
-      daysPerWeek: 5,       // Operating days per week
-      selectedRoute: 'ALL'  // 'ALL' or route id
+      term: "fall",             // "fall" | "spring" | "summer"
+      weather: "mild",          // "mild" | "winter"
+      popGrowthPct: 12,         // 0..35%
+      ridesPerStudent: 1.28,    // 0.45..1.75
+      classBunchingPct: 68,     // 30..90%
+      newDorm: true,
+      lotClosure: false,
+      newAcademic: false,
+      hourlyWage: 22.89,
+      ptSharePct: 65,
+      cdlWeeks: 5,
+      deadheadPct: 12,
+      bebSharePct: 25,          // % of fleet electric (0..100%)
+      bebUnitPriceM: 1.15,      // $0.86M to $1.25M
+      ftaMatchPct: 80,          // 75% to 85% FTA grant match
+      simSpeed: 2.4,            // 1.0..3.0x (default 2.4x)
+      isPaused: false,
+      selectedRouteId: null,
+      activeDomain: "reliability",
+      metrics: []
     };
 
-    // Chart instances
-    let laborCostChart = null;
-    let headwayCurveChart = null;
+    /* =========================================================================
+       3. TRANSIT, REGISTRAR, WINTERIZATION & HR CALCULATION ENGINE
+       ========================================================================= */
+    function recalculate() {
+      const termMultiplier = state.term === "summer" ? 0.55 : (state.term === "spring" ? 0.96 : 1.0);
+      const serviceDays = state.term === "summer" ? 5.0 : 5.5;
+      const growthRatio = state.popGrowthPct / 100;
+      const isWinter = state.weather === "winter";
+      const bebFrac = state.bebSharePct / 100;
 
-    // Formatting Helpers
-    const fmtCurrency = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
-    const fmtNumber = (num) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(num);
-    const fmtDecimal = (num, dec = 1) => num.toFixed(dec);
+      // Sub-zero Ames winter causes ~30% BEB battery range drop + cold-weather mechanical delays
+      const winterRangePenalty = isWinter ? (bebFrac * 0.14) : 0;
+      const winterBreakdownBoost = isWinter ? (0.008 + bebFrac * 0.012) : 0;
 
-    // =========================================================================
-    // 2. CORE TRANSIT & HR CALCULATION ENGINE
-    // =========================================================================
-    function calculateRouteMetrics(route, growthPct, loadedHourlyWage, dailyHours, daysPerWeek) {
-      const growthRatio = growthPct / 100;
-      const baseHeadway = route.cycleMinutes / route.baseBuses;
+      const totalStudents = Math.round(BASE_ENROLLMENT * (1 + growthRatio));
+      let dailyBoardings = Math.round(totalStudents * state.ridesPerStudent);
+      if (state.newDorm) dailyBoardings += 780;
+      if (state.lotClosure) dailyBoardings += 1150;
+      if (state.newAcademic) dailyBoardings += 640;
 
-      // Determine required buses in active peak rotation to absorb ridership growth
-      // At 0% growth, addedBuses = 0. Above 0%, demand elasticity scales required peak capacity.
-      let newBuses = route.baseBuses;
-      if (growthRatio > 0) {
-        const rawRequiredBuses = route.baseBuses * (1 + growthRatio * route.elasticity);
-        newBuses = Math.max(route.baseBuses + 1, Math.ceil(rawRequiredBuses - 0.15));
-      }
-
-      const addedBuses = newBuses - route.baseBuses;
-      const newHeadway = route.cycleMinutes / newBuses;
-      const headwaySaved = baseHeadway - newHeadway;
-
-      // Weekly Revenue Hours & Paid Labor Hours
-      const baseWeeklyRevHours = route.baseBuses * dailyHours * daysPerWeek;
-      const addedWeeklyRevHours = addedBuses * dailyHours * daysPerWeek;
-
-      const basePaidLaborHours = baseWeeklyRevHours * RELIEF_DEADHEAD_FACTOR;
-      const addedPaidLaborHours = addedWeeklyRevHours * RELIEF_DEADHEAD_FACTOR;
-
-      // Weekly Labor Budget ($)
-      const baseWeeklyLaborCost = basePaidLaborHours * loadedHourlyWage;
-      const addedWeeklyLaborCost = addedPaidLaborHours * loadedHourlyWage;
-
-      // Operator Headcount Needed (blended FT + Student PT)
-      const addedOperatorsExact = addedPaidLaborHours / AVG_WEEKLY_HOURS_PER_OPERATOR;
-      const addedOperatorsRounded = addedBuses === 0 ? 0 : Math.max(1, Math.round(addedOperatorsExact));
-
-      return {
-        ...route,
-        baseHeadway,
-        newHeadway,
-        headwaySaved,
-        newBuses,
-        addedBuses,
-        baseWeeklyRevHours,
-        addedWeeklyRevHours,
-        basePaidLaborHours,
-        addedPaidLaborHours,
-        baseWeeklyLaborCost,
-        addedWeeklyLaborCost,
-        addedOperatorsRounded
+      // Update Sidebar Readouts safely
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
       };
-    }
+      const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
 
-    // =========================================================================
-    // 3. UI & CHART RENDERING
-    // =========================================================================
-    function updateDashboard() {
-      const loadedWage = state.baseWage * (1 + state.fringePct / 100);
+      setTxt("valPopGrowth", `+${state.popGrowthPct}% (+${(totalStudents - BASE_ENROLLMENT).toLocaleString()})`);
+      setTxt("hintTotalStudents", `Total: ${totalStudents.toLocaleString()}`);
+      setTxt("valRidesPerStudent", `${state.ridesPerStudent.toFixed(2)} rides`);
+      setTxt("hintDailyBoardings", `${dailyBoardings.toLocaleString()} boardings/day`);
 
-      // Update Sidebar Readouts
-      document.getElementById('valPopGrowth').textContent = `+${state.popGrowthPct}%`;
-      document.getElementById('badgeGrowthTag').textContent = `+${state.popGrowthPct}.0% Growth`;
+      const bunchLabel = state.classBunchingPct >= 75 ? "Extreme" : (state.classBunchingPct >= 55 ? "High" : "Moderate");
+      setTxt("valClassBunching", `${bunchLabel} (${state.classBunchingPct}% MWF)`);
 
-      const addedStudents = Math.round(BASELINE_STUDENTS * (state.popGrowthPct / 100));
-      const projectedStudents = BASELINE_STUDENTS + addedStudents;
-      const baseDailyTrips = Math.round(BASELINE_STUDENTS * TRIPS_PER_STUDENT_PER_DAY);
-      const addedDailyTrips = Math.round(addedStudents * TRIPS_PER_STUDENT_PER_DAY);
+      const ptFrac = state.ptSharePct / 100;
+      const blendedFringe = ptFrac * 0.14 + (1 - ptFrac) * 0.38;
+      const loadedWage = state.hourlyWage * (1 + blendedFringe);
 
-      document.getElementById('readoutNewStudents').textContent = `${fmtNumber(projectedStudents)} (+${fmtNumber(addedStudents)})`;
-      document.getElementById('readoutDailyTrips').textContent = `+${fmtNumber(addedDailyTrips)} rides/day`;
+      setTxt("valHourlyWage", `$${state.hourlyWage.toFixed(2)} / hr`);
+      setTxt("hintLoadedRate", `Loaded: $${loadedWage.toFixed(2)}/hr`);
+      setTxt("valPtShare", `${state.ptSharePct}% PT / ${100 - state.ptSharePct}% FT`);
+      setTxt("valCdlWeeks", `${state.cdlWeeks} wks (25h/wk)`);
+      setTxt("valDeadhead", `${state.deadheadPct}%`);
 
-      document.getElementById('valWage').textContent = `$${state.baseWage.toFixed(2)}/hr`;
-      document.getElementById('valFringe').textContent = `+${state.fringePct}%`;
-      document.getElementById('readoutFullyLoaded').textContent = `$${loadedWage.toFixed(2)} / hr loaded`;
+      // Route-by-Route Calculations
+      let sumBaseBuses = 0;
+      let sumGhostBuses = 0;
+      let sumScheduledTripsWk = 0;
+      let sumGhostTripsDroppedWk = 0;
+      let sumPassUpsDay = 0;
+      let sumWeeklyBoardings = 0;
+      let sumInServiceHrsWk = 0;
+      let sumPaidHrsWk = 0;
+      let sumAddedPaidHrsWk = 0;
+      let sumWeeklyPayroll = 0;
+      let sumAddedPayroll = 0;
 
-      document.getElementById('valDailyHours').innerHTML = `${state.dailyHours.toFixed(1)} hrs/day (<span id="valDaysPerWeek">${state.daysPerWeek}</span>d/wk)`;
+      state.metrics = ROUTES.map(route => {
+        const effBaseBuses = Math.max(2, Math.round(route.baseBuses * termMultiplier));
+        const effDailyHrs = +(route.dailyHours * (state.term === "summer" ? 0.85 : 1.0)).toFixed(1);
 
-      // Calculate metrics for all routes, then filter if user selected a single corridor
-      const allMetrics = CYRIDE_ROUTES.map(r =>
-        calculateRouteMetrics(r, state.popGrowthPct, loadedWage, state.dailyHours, state.daysPerWeek)
-      );
+        let spaceRouteBoost = 0;
+        if (state.newDorm && (route.id === "6" || route.id === "25")) spaceRouteBoost += 0.11;
+        if (state.lotClosure && (route.id === "23" || route.id === "3")) spaceRouteBoost += 0.14;
+        if (state.newAcademic && (route.id === "23" || route.id === "1")) spaceRouteBoost += 0.08;
 
-      const visibleMetrics = state.selectedRoute === 'ALL'
-        ? allMetrics
-        : allMetrics.filter(m => m.id === state.selectedRoute);
+        const effectiveDemandSurge = growthRatio * route.elasticity + spaceRouteBoost;
+        const rawGhostBuses = (state.popGrowthPct === 0 && spaceRouteBoost === 0)
+          ? 0
+          : Math.max(0, Math.round(effBaseBuses * effectiveDemandSurge));
 
-      // Aggregate Totals across visible routes
-      const totals = visibleMetrics.reduce((acc, m) => {
-        acc.baseBuses += m.baseBuses;
-        acc.newBuses += m.newBuses;
-        acc.addedBuses += m.addedBuses;
-        acc.baseHeadwaySum += m.baseHeadway;
-        acc.newHeadwaySum += m.newHeadway;
-        acc.addedWeeklyRevHours += m.addedWeeklyRevHours;
-        acc.addedPaidLaborHours += m.addedPaidLaborHours;
-        acc.baseWeeklyLaborCost += m.baseWeeklyLaborCost;
-        acc.addedWeeklyLaborCost += m.addedWeeklyLaborCost;
-        acc.addedOperators += m.addedOperatorsRounded;
-        return acc;
-      }, {
-        baseBuses: 0, newBuses: 0, addedBuses: 0,
-        baseHeadwaySum: 0, newHeadwaySum: 0,
-        addedWeeklyRevHours: 0, addedPaidLaborHours: 0,
-        baseWeeklyLaborCost: 0, addedWeeklyLaborCost: 0,
-        addedOperators: 0
-      });
+        // In sub-zero winter, electric range compression requires extra relay/relief buses on long blocks
+        const winterRelayBuses = isWinter ? Math.round((effBaseBuses + rawGhostBuses) * winterRangePenalty) : 0;
+        const ghostBusesInjected = rawGhostBuses + winterRelayBuses;
 
-      const routeCount = visibleMetrics.length;
-      const avgBaseHeadway = totals.baseHeadwaySum / routeCount;
-      const avgNewHeadway = totals.newHeadwaySum / routeCount;
-      const avgHeadwayDiff = avgBaseHeadway - avgNewHeadway;
+        const activeBuses = effBaseBuses + ghostBusesInjected;
+        const baseHeadway = route.cycleMin / effBaseBuses;
+        const newHeadway = route.cycleMin / activeBuses;
 
-      // Update KPI Cards
-      const shareMultiplier = state.selectedRoute === 'ALL' ? 1 : visibleMetrics[0].dailyShare;
-      const scopedAddedTrips = Math.round(addedDailyTrips * shareMultiplier);
-      const scopedTotalTrips = Math.round((baseDailyTrips + addedDailyTrips) * shareMultiplier);
+        // Weekly Scheduled Trips & Reliability (Ghost Trip Rate caused by driver shortage / winter breakdowns / feed errors)
+        const tripsPerHr = 60 / newHeadway;
+        const scheduledTripsWk = Math.round(tripsPerHr * effDailyHrs * serviceDays);
 
-      document.getElementById('kpiAddedRides').textContent = `+${fmtNumber(scopedAddedTrips)}`;
-      document.getElementById('kpiTotalRides').textContent = `${fmtNumber(scopedTotalTrips)} total daily rides`;
-      document.getElementById('kpiAddedStudents').textContent = `+${fmtNumber(addedStudents)} ISU students campus-wide`;
+        const driverShortagePressure = Math.max(0.012, (effectiveDemandSurge * 0.055) + (state.cdlWeeks - 4) * 0.003 + winterBreakdownBoost);
+        const ghostTripRatePct = Math.min(9.5, +(driverShortagePressure * 100).toFixed(1));
+        const droppedTripsWk = Math.round(scheduledTripsWk * (ghostTripRatePct / 100));
+        const onTimePct = Math.max(72.0, +(95.4 - ghostTripRatePct * 1.6 - (state.classBunchingPct - 50) * 0.08 - (isWinter ? 2.4 : 0)).toFixed(1));
+        const headwayGapEventsWk = Math.round(droppedTripsWk * 0.65 + (state.classBunchingPct / 20));
 
-      document.getElementById('kpiNewHeadway').textContent = `${fmtDecimal(avgNewHeadway, 1)} min`;
-      document.getElementById('kpiBaseHeadway').textContent = `${fmtDecimal(avgBaseHeadway, 1)} min`;
+        // Ridership & Pass-Ups
+        const routeShare = route.id === "23" ? 0.30 : (route.id === "1" ? 0.22 : (route.id === "2" ? 0.15 : (route.id === "3" ? 0.13 : (route.id === "6" ? 0.12 : 0.08))));
+        const routeDailyBoardings = Math.round(dailyBoardings * routeShare);
+        const routeWeeklyBoardings = Math.round(routeDailyBoardings * serviceDays);
 
-      const orangeMetric = allMetrics.find(m => m.id === '23');
-      if (state.selectedRoute === 'ALL') {
-        document.getElementById('kpiHeadwayNote').textContent = `#23 Orange: ${fmtDecimal(orangeMetric.baseHeadway, 1)} → ${fmtDecimal(orangeMetric.newHeadway, 1)} min`;
-      } else {
-        const sel = visibleMetrics[0];
-        document.getElementById('kpiHeadwayNote').textContent = `${sel.code}: ${sel.baseBuses} → ${sel.newBuses} active buses`;
-      }
-      document.getElementById('kpiHeadwayDelta').textContent = avgHeadwayDiff > 0
-        ? `Buses arrive ${fmtDecimal(avgHeadwayDiff, 1)} min sooner`
-        : `Baseline interval (no surge)`;
+        const peakTripsPerHr = tripsPerHr;
+        const peakHourlyDemand = routeDailyBoardings * 0.14 * (state.classBunchingPct / 65);
+        const peakLoadPct = Math.round((peakHourlyDemand / (peakTripsPerHr * route.busCapacity)) * 100);
+        const passUpsDay = peakLoadPct > 95 ? Math.round((peakLoadPct - 95) * (route.id === "23" ? 3.2 : 1.4)) : 0;
 
-      // Operator Mix Breakdown (~35% Full-Time, ~65% ISU Student Part-Time)
-      const ftDrivers = Math.round(totals.addedOperators * 0.35);
-      const ptDrivers = Math.max(0, totals.addedOperators - ftDrivers);
-      document.getElementById('kpiAddedOperators').textContent = `+${totals.addedOperators} Drivers`;
-      document.getElementById('kpiOperatorMix').textContent = totals.addedOperators > 0
-        ? `~${ftDrivers} Full-Time + ${ptDrivers} Student PT`
-        : `0 additional hires needed`;
-      document.getElementById('kpiAddedRevHours').textContent = `+${fmtNumber(totals.addedWeeklyRevHours)} weekly rev. hrs`;
+        // Service Hours & Payroll
+        const baseInServiceHrsWk = effBaseBuses * effDailyHrs * serviceDays;
+        const totalInServiceHrsWk = activeBuses * effDailyHrs * serviceDays;
+        const addedInServiceHrsWk = totalInServiceHrsWk - baseInServiceHrsWk;
 
-      // Weekly & Academic Year Cost
-      const totalWeeklyCost = totals.baseWeeklyLaborCost + totals.addedWeeklyLaborCost;
-      const academicYearDelta = totals.addedWeeklyLaborCost * ACADEMIC_WEEKS_PER_YEAR;
-      document.getElementById('kpiWeeklyCostDelta').innerHTML = `+${fmtCurrency(totals.addedWeeklyLaborCost)}<span class="text-xs font-normal text-slate-300">/wk</span>`;
-      document.getElementById('kpiTotalWeeklyBudget').textContent = `Total Weekly Payroll: ${fmtCurrency(totalWeeklyCost)}/wk`;
-      document.getElementById('kpiAcademicYearDelta').textContent = `+${fmtCurrency(academicYearDelta)} / 32-wk Academic Yr`;
+        const deadheadMult = 1 + (state.deadheadPct / 100);
+        const totalPaidHrsWk = totalInServiceHrsWk * deadheadMult;
+        const addedPaidHrsWk = addedInServiceHrsWk * deadheadMult;
 
-      // Executive Narrative Summary
-      const scopeLabel = state.selectedRoute === 'ALL' ? 'across CyRide’s 6 core corridors' : `on ${visibleMetrics[0].code}`;
-      if (state.popGrowthPct === 0) {
-        document.getElementById('narrativeSummary').innerHTML =
-          `At <strong class="text-slate-900">0% enrollment growth (30,000 ISU students)</strong>, CyRide operates its baseline schedule ${scopeLabel} with <strong class="text-slate-900">${totals.baseBuses} active peak buses</strong> and a baseline weekly operator labor budget of <strong class="text-slate-900">${fmtCurrency(totals.baseWeeklyLaborCost)}/week</strong>.`;
-      } else {
-        document.getElementById('narrativeSummary').innerHTML =
-          `A <strong class="text-slate-900">+${state.popGrowthPct}% ISU enrollment increase (+${fmtNumber(addedStudents)} students)</strong> compresses bus intervals so buses run sooner ${scopeLabel}, deploying <strong class="text-cyred">+${totals.addedBuses} spare-fleet buses</strong> and requiring <strong class="text-slate-900">+${totals.addedOperators} additional operators</strong> at <strong class="text-cyred">+${fmtCurrency(totals.addedWeeklyLaborCost)}/week</strong> in incremental labor.`;
-      }
+        const weeklyPayroll = totalPaidHrsWk * loadedWage;
+        const addedPayroll = addedPaidHrsWk * loadedWage;
 
-      // Render Table & Charts
-      renderRouteTable(visibleMetrics, totals);
-      renderCharts(allMetrics);
-    }
+        const ridersPerServiceHr = +(routeWeeklyBoardings / Math.max(1, totalInServiceHrsWk)).toFixed(1);
+        const costPerRider = +(weeklyPayroll / Math.max(1, routeWeeklyBoardings)).toFixed(2);
 
-    function renderRouteTable(metrics, totals) {
-      const tbody = document.getElementById('routeTableBody');
-      tbody.innerHTML = metrics.map(m => {
-        const headwayBadge = m.headwaySaved > 0
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-               ${fmtDecimal(m.newHeadway, 1)} min <span class="ml-1 text-[10px] text-emerald-600">(-${fmtDecimal(m.headwaySaved, 1)}m)</span>
-             </span>`
-          : `<span class="text-xs font-semibold text-slate-600">${fmtDecimal(m.newHeadway, 1)} min</span>`;
+        const avgWeeklyHrsPerDriver = ptFrac * 18 + (1 - ptFrac) * 40;
+        const addedDrivers = Math.ceil(addedPaidHrsWk / avgWeeklyHrsPerDriver);
+        const openShiftsWk = Math.max(0, Math.round(addedDrivers * 0.45 + (isWinter ? 1 : 0)));
 
-        return `
-          <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold border ${m.badgeBg} shrink-0">
-                  ${m.code}
-                </span>
-                <span class="text-xs sm:text-sm font-medium text-slate-700">${m.name}</span>
-              </div>
-            </td>
-            <td class="py-3.5 px-3 text-right text-xs font-semibold text-slate-500">
-              ${fmtDecimal(m.baseHeadway, 1)} min
-            </td>
-            <td class="py-3.5 px-3 text-right">
-              ${headwayBadge}
-            </td>
-            <td class="py-3.5 px-3 text-center text-xs font-bold text-slate-800">
-              ${m.baseBuses} <span class="text-slate-400 mx-0.5">→</span> <span class="${m.addedBuses > 0 ? 'text-cyred' : 'text-slate-800'}">${m.newBuses}</span>
-              ${m.addedBuses > 0 ? `<span class="ml-1 text-[11px] font-semibold text-cyred">(+${m.addedBuses})</span>` : ''}
-            </td>
-            <td class="py-3.5 px-3 text-right text-xs font-semibold text-slate-700">
-              +${fmtNumber(m.addedWeeklyRevHours)} hrs
-            </td>
-            <td class="py-3.5 px-3 text-right">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${m.addedOperatorsRounded > 0 ? 'bg-slate-100 text-slate-900' : 'text-slate-400'}">
-                +${m.addedOperatorsRounded}
-              </span>
-            </td>
-            <td class="py-3.5 px-4 text-right font-extrabold text-xs sm:text-sm ${m.addedWeeklyLaborCost > 0 ? 'text-cyred' : 'text-slate-400'}">
-              +${fmtCurrency(m.addedWeeklyLaborCost)}
-            </td>
-          </tr>
-        `;
-      }).join('');
+        sumBaseBuses += effBaseBuses;
+        sumGhostBuses += ghostBusesInjected;
+        sumScheduledTripsWk += scheduledTripsWk;
+        sumGhostTripsDroppedWk += droppedTripsWk;
+        sumPassUpsDay += passUpsDay;
+        sumWeeklyBoardings += routeWeeklyBoardings;
+        sumInServiceHrsWk += totalInServiceHrsWk;
+        sumPaidHrsWk += totalPaidHrsWk;
+        sumAddedPaidHrsWk += addedPaidHrsWk;
+        sumWeeklyPayroll += weeklyPayroll;
+        sumAddedPayroll += addedPayroll;
 
-      const tfoot = document.getElementById('routeTableFoot');
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-3.5 px-4 text-cygold uppercase tracking-wider">Total Selected Scope (${metrics.length} ${metrics.length === 1 ? 'Corridor' : 'Corridors'})</td>
-          <td class="py-3.5 px-3 text-right text-slate-300">—</td>
-          <td class="py-3.5 px-3 text-right text-slate-300">—</td>
-          <td class="py-3.5 px-3 text-center">${totals.baseBuses} → ${totals.newBuses} (+${totals.addedBuses})</td>
-          <td class="py-3.5 px-3 text-right">+${fmtNumber(totals.addedWeeklyRevHours)} hrs</td>
-          <td class="py-3.5 px-3 text-right">+${totals.addedOperators} Drivers</td>
-          <td class="py-3.5 px-4 text-right text-cygold text-sm">+${fmtCurrency(totals.addedWeeklyLaborCost)}/wk</td>
-        </tr>
-      `;
-    }
-
-    function renderCharts(allMetrics) {
-      const loadedWage = state.baseWage * (1 + state.fringePct / 100);
-
-      // --- CHART 1: Stacked Bar Chart of Weekly Labor Cost (Baseline vs Added Increment) ---
-      const ctx1 = document.getElementById('chartLaborCost').getContext('2d');
-      const labels1 = allMetrics.map(m => m.code);
-      const baseData = allMetrics.map(m => Math.round(m.baseWeeklyLaborCost));
-      const deltaData = allMetrics.map(m => Math.round(m.addedWeeklyLaborCost));
-
-      if (laborCostChart) laborCostChart.destroy();
-      laborCostChart = new Chart(ctx1, {
-        type: 'bar',
-        data: {
-          labels: labels1,
-          datasets: [
-            {
-              label: 'Baseline Weekly Labor ($)',
-              data: baseData,
-              backgroundColor: '#334155',
-              borderRadius: 6,
-            },
-            {
-              label: 'Incremental Surge Labor ($)',
-              data: deltaData,
-              backgroundColor: '#C8102E',
-              borderRadius: 6,
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } }
-            },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: {
-              stacked: true,
-              grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
-            },
-            y: {
-              stacked: true,
-              beginAtZero: true,
-              ticks: {
-                font: { family: 'Inter', size: 11 },
-                callback: (val) => '$' + (val / 1000).toFixed(0) + 'k'
-              }
-            }
-          }
-        }
-      });
-
-      // --- CHART 2: Headway Compression Curve across Enrollment Growth Levels ---
-      const ctx2 = document.getElementById('chartHeadwayCurve').getContext('2d');
-      const growthSteps = [0, 5, 10, 15, 20, 25, 30, 35];
-      const stepLabels = growthSteps.map(g => `+${g}%`);
-
-      // Plot 3 representative CyRide corridors to keep curve legible and insightful
-      const featuredIds = ['23', '1', '2'];
-      const curveDatasets = featuredIds.map(id => {
-        const route = CYRIDE_ROUTES.find(r => r.id === id);
-        const dataPoints = growthSteps.map(g => {
-          const sim = calculateRouteMetrics(route, g, loadedWage, state.dailyHours, state.daysPerWeek);
-          return Number(sim.newHeadway.toFixed(2));
-        });
         return {
-          label: `${route.code} (${route.baseBuses} base buses)`,
-          data: dataPoints,
-          borderColor: route.dotColor,
-          backgroundColor: route.dotColor,
-          borderWidth: 2.5,
-          pointRadius: growthSteps.map(g => g === state.popGrowthPct ? 6 : 3),
-          pointHoverRadius: 7,
-          tension: 0.25
+          ...route,
+          effBaseBuses,
+          ghostBusesInjected,
+          activeBuses,
+          baseHeadway,
+          newHeadway,
+          scheduledTripsWk,
+          ghostTripRatePct,
+          droppedTripsWk,
+          onTimePct,
+          headwayGapEventsWk,
+          routeDailyBoardings,
+          routeWeeklyBoardings,
+          peakLoadPct,
+          passUpsDay,
+          totalInServiceHrsWk,
+          totalPaidHrsWk,
+          addedPaidHrsWk,
+          weeklyPayroll,
+          addedPayroll,
+          ridersPerServiceHr,
+          costPerRider,
+          addedDrivers,
+          openShiftsWk
         };
       });
 
-      if (headwayCurveChart) headwayCurveChart.destroy();
-      headwayCurveChart = new Chart(ctx2, {
-        type: 'line',
-        data: {
-          labels: stepLabels,
-          datasets: curveDatasets
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } }
-            },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: Every ${ctx.raw} min`
-              }
-            }
-          },
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: 'ISU Student Enrollment Growth (%)',
-                font: { family: 'Inter', size: 11, weight: '600' }
-              },
-              grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11 } }
-            },
-            y: {
-              beginAtZero: true,
-              suggestedMax: 12,
-              title: {
-                display: true,
-                text: 'Minutes Between Buses',
-                font: { family: 'Inter', size: 11, weight: '600' }
-              },
-              ticks: {
-                font: { family: 'Inter', size: 11 },
-                callback: (val) => `${val}m`
-              }
-            }
-          }
+      // Update Staffing Pipeline Readouts
+      const avgWeeklyHrsPerDriver = ptFrac * 18 + (1 - ptFrac) * 40;
+      const totalNewDrivers = Math.ceil(sumAddedPaidHrsWk / avgWeeklyHrsPerDriver);
+      const cdlTrainingCostPerHire = state.cdlWeeks * 25 * state.hourlyWage + 1000;
+      const totalCdlOutlay = totalNewDrivers * cdlTrainingCostPerHire;
+
+      setTxt("pipeServiceHrs", `+${Math.round(sumAddedPaidHrsWk).toLocaleString()} hrs/wk`);
+      setTxt("pipeNewDrivers", `+${totalNewDrivers} Drivers`);
+      setTxt("pipeWeeklyPayroll", `+$${Math.round(sumAddedPayroll).toLocaleString()}/wk`);
+      setTxt("pipeCdlCost", `$${Math.round(totalCdlOutlay).toLocaleString()}`);
+
+      // Fleet Spare-Ratio Gauge (Sub-zero winter requires a stricter 82% active cap / 18% reserve)
+      const totalActiveFleet = sumBaseBuses + sumGhostBuses;
+      const fleetPct = Math.round((totalActiveFleet / TOTAL_FLEET) * 100);
+      const ceilingRatio = isWinter ? 0.82 : 0.85;
+      const maxAllowed = Math.floor(TOTAL_FLEET * ceilingRatio);
+      setTxt("valFleetPeak", `${totalActiveFleet} / ${TOTAL_FLEET} (${fleetPct}%)`);
+      setTxt("hintSpareCeiling", `${Math.round(ceilingRatio * 100)}% Ceiling: ${maxAllowed} buses`);
+      const fillBar = document.getElementById("fleetFillBar");
+      if (fillBar) fillBar.style.width = `${Math.min(100, fleetPct)}%`;
+      const markerEl = document.querySelector(".fleet-ceiling-marker");
+      if (markerEl) markerEl.style.left = `${ceilingRatio * 100}%`;
+
+      const busesOverCeiling = Math.max(0, totalActiveFleet - maxAllowed);
+      const fleetStatusBox = document.getElementById("fleetStatusBox");
+      if (busesOverCeiling > 0) {
+        if (fillBar) fillBar.style.background = "#DC2626";
+        if (fleetStatusBox) {
+          fleetStatusBox.className = "fleet-status-msg fleet-warn";
+          fleetStatusBox.textContent = `Ceiling Breached (+${busesOverCeiling} over ${Math.round(ceilingRatio * 100)}% reserve): Requires new bus capital below.`;
+        }
+      } else {
+        if (fillBar) fillBar.style.background = "#15803D";
+        if (fleetStatusBox) {
+          fleetStatusBox.className = "fleet-status-msg fleet-ok";
+          fleetStatusBox.textContent = `${maxAllowed - totalActiveFleet} spare buses left before ${Math.round(ceilingRatio * 100)}% reserve ceiling ($0 new bus capex).`;
+        }
+      }
+
+      // Tripartite Capital Funding & Winterization Readouts
+      const dieselUnitCost = 575000;
+      const bebUnitCost = state.bebUnitPriceM * 1000000;
+      const blendedUnitCost = bebFrac * bebUnitCost + (1 - bebFrac) * dieselUnitCost;
+      const totalCapexNeeded = busesOverCeiling * blendedUnitCost;
+      const ftaFrac = state.ftaMatchPct / 100;
+      const ftaShareAmt = totalCapexNeeded * ftaFrac;
+      const localMatchTotal = totalCapexNeeded - ftaShareAmt;
+
+      const studentLocalAmt = localMatchTotal * 0.56;
+      const cityLocalAmt = localMatchTotal * 0.26;
+      const isuLocalAmt = localMatchTotal * 0.18;
+
+      setTxt("valBebShare", `${state.bebSharePct}% BEB / ${100 - state.bebSharePct}% Diesel`);
+      setTxt("valBebPrice", `$${state.bebUnitPriceM.toFixed(2)}M`);
+      setTxt("valFtaMatch", `${state.ftaMatchPct}% FTA / ${100 - state.ftaMatchPct}% Local`);
+
+      setTxt("capBusesNeeded", `${busesOverCeiling} Buses ($${(totalCapexNeeded / 1000000).toFixed(2)}M)`);
+      setTxt("capBlendedUnit", `Blended unit: $${Math.round(blendedUnitCost / 1000)}k/bus`);
+      setTxt("capFtaAmt", `$${Math.round(ftaShareAmt).toLocaleString()}`);
+      setTxt("capFtaPctSub", `${state.ftaMatchPct}% federal capital share`);
+      setTxt("capStudentAmt", `$${Math.round(studentLocalAmt).toLocaleString()}`);
+      setTxt("capCityAmt", `$${Math.round(cityLocalAmt).toLocaleString()}`);
+      setTxt("capIsuAmt", `$${Math.round(isuLocalAmt).toLocaleString()}`);
+
+      const capBadge = document.getElementById("capexTriggerBadge");
+      if (capBadge) {
+        if (busesOverCeiling > 0) {
+          capBadge.style.color = "#B91C1C";
+          capBadge.textContent = `Ceiling Exceeded by ${busesOverCeiling} Buses: $${Math.round(localMatchTotal).toLocaleString()} Total Local Match Required`;
+        } else {
+          capBadge.style.color = "#15803D";
+          capBadge.textContent = `Status: Within ${Math.round(ceilingRatio * 100)}% Spare Ceiling ($0 New Bus Purchase Needed)`;
+        }
+      }
+
+      // Headline 4 KPI Cards
+      const systemGhostRate = ((sumGhostTripsDroppedWk / Math.max(1, sumScheduledTripsWk)) * 100).toFixed(1);
+      const mechCausePct = isWinter ? Math.round(24 + bebFrac * 14) : 24;
+      const driverCausePct = Math.max(45, 100 - mechCausePct - 12);
+      setTxt("kpiGhostRate", `${systemGhostRate}%`);
+      setTxt("tagGhostCause", isWinter ? `Winter Mech/Range: ${mechCausePct}%` : `No Driver: ${driverCausePct}%`);
+      setHtml("subGhostDetail", `<strong>${sumGhostTripsDroppedWk} dropped trips/wk</strong> • No Driver: ${driverCausePct}% • Mech/Range: ${mechCausePct}%`);
+
+      const avgPeakLoad = Math.round(state.metrics.reduce((a, m) => a + m.peakLoadPct, 0) / state.metrics.length);
+      setTxt("kpiPassUps", `${sumPassUpsDay} / day`);
+      setHtml("subPassUpDetail", `Peak load at <strong>${avgPeakLoad}% seated/standee cap</strong> during class bells`);
+
+      const sysRidersPerHr = (sumWeeklyBoardings / Math.max(1, sumInServiceHrsWk)).toFixed(1);
+      const sysCostPerRider = (sumWeeklyPayroll / Math.max(1, sumWeeklyBoardings)).toFixed(2);
+      const paidRatio = (sumPaidHrsWk / Math.max(1, sumInServiceHrsWk)).toFixed(2);
+      setTxt("kpiRidersPerHr", sysRidersPerHr);
+      setHtml("subRidersHrDetail", `Cost/Rider: <strong>$${sysCostPerRider}</strong> • Paid vs. In-Service: <strong>${paidRatio}×</strong>`);
+
+      const totalOpenShifts = state.metrics.reduce((a, m) => a + m.openShiftsWk, 0);
+      const otPct = (6.2 + state.popGrowthPct * 0.25 + (isWinter ? 1.8 : 0)).toFixed(1);
+      const traineesCount = Math.max(4, Math.round(totalNewDrivers * 0.55));
+      setTxt("kpiOpenShifts", `${totalOpenShifts} shifts/wk`);
+      setTxt("tagOvertime", `OT: ${otPct}%`);
+      setHtml("subOpenShiftsDetail", `<strong>${traineesCount} in CDL training</strong> • Avg time-to-hire: <strong>${state.cdlWeeks * 7 - 1} days</strong>`);
+
+      setTxt("mapLiveReadout", `Active Fleet: ${sumBaseBuses} Scheduled + ${sumGhostBuses} Ghost Buses`);
+
+      rebuildSimVehicles();
+      renderHourlyBellChart(dailyBoardings, totalActiveFleet);
+      renderDomainTable();
+    }
+
+    /* =========================================================================
+       4. WMATA-STYLE SCHEMATIC MAP BUILDER & ANIMATION LOOP
+       ========================================================================= */
+    let simVehicles = [];
+    let lastTimestamp = 0;
+
+    function buildStaticWmataMap() {
+      const routesLayer = document.getElementById("svgRoutesLayer");
+      const stationsLayer = document.getElementById("svgStationsLayer");
+      const labelsLayer = document.getElementById("svgLabelsLayer");
+      const pillsContainer = document.getElementById("routeFilterPills");
+
+      if (!routesLayer || !stationsLayer || !labelsLayer || !pillsContainer) return;
+
+      routesLayer.innerHTML = "";
+      stationsLayer.innerHTML = "";
+      labelsLayer.innerHTML = "";
+      pillsContainer.innerHTML = "";
+
+      // Filter pills
+      ROUTES.forEach(route => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "route-filter-pill";
+        pill.dataset.routeId = route.id;
+        pill.innerHTML = `<span class="pill-dot" style="background:${route.color};"></span>${route.code}`;
+        pill.addEventListener("click", () => {
+          state.selectedRouteId = state.selectedRouteId === route.id ? null : route.id;
+          document.querySelectorAll(".route-filter-pill").forEach(p => {
+            p.classList.toggle("dimmed", state.selectedRouteId !== null && p.dataset.routeId !== state.selectedRouteId);
+          });
+          updateRouteOpacity();
+        });
+        pillsContainer.appendChild(pill);
+
+        // Draw white casing + colored WMATA polyline
+        const pointsStr = route.coords.map(pt => pt.join(",")).join(" ");
+        const casing = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        casing.setAttribute("points", pointsStr);
+        casing.setAttribute("fill", "none");
+        casing.setAttribute("stroke", "#FFFFFF");
+        casing.setAttribute("stroke-width", "12");
+        casing.setAttribute("stroke-linejoin", "round");
+        casing.setAttribute("stroke-linecap", "round");
+        casing.dataset.routeId = route.id;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        line.setAttribute("points", pointsStr);
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", route.color);
+        line.setAttribute("stroke-width", "8");
+        line.setAttribute("stroke-linejoin", "round");
+        line.setAttribute("stroke-linecap", "round");
+        line.dataset.routeId = route.id;
+
+        routesLayer.appendChild(casing);
+        routesLayer.appendChild(line);
+      });
+
+      // Draw Stations & Double-Ring Transfer Hubs
+      STATIONS.forEach(st => {
+        if (st.hub) {
+          const outer = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          outer.setAttribute("cx", st.x);
+          outer.setAttribute("cy", st.y);
+          outer.setAttribute("r", "9.5");
+          outer.setAttribute("fill", "#FFFFFF");
+          outer.setAttribute("stroke", "#1A1A1A");
+          outer.setAttribute("stroke-width", "3.5");
+
+          const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          inner.setAttribute("cx", st.x);
+          inner.setAttribute("cy", st.y);
+          inner.setAttribute("r", "3.8");
+          inner.setAttribute("fill", "#1A1A1A");
+
+          stationsLayer.appendChild(outer);
+          stationsLayer.appendChild(inner);
+        } else {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", st.x);
+          dot.setAttribute("cy", st.y);
+          dot.setAttribute("r", "5.5");
+          dot.setAttribute("fill", "#FFFFFF");
+          dot.setAttribute("stroke", "#1A1A1A");
+          dot.setAttribute("stroke-width", "2.5");
+          stationsLayer.appendChild(dot);
+        }
+
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", st.x + st.lx);
+        lbl.setAttribute("y", st.y + st.ly);
+        lbl.setAttribute("class", "station-label");
+        lbl.textContent = st.name;
+        labelsLayer.appendChild(lbl);
+
+        if (st.sub) {
+          const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          sub.setAttribute("x", st.x + st.lx);
+          sub.setAttribute("y", st.y + st.ly + 11);
+          sub.setAttribute("class", "station-sub");
+          sub.textContent = st.sub;
+          labelsLayer.appendChild(sub);
         }
       });
     }
 
-    // =========================================================================
-    // 4. EVENT LISTENERS & PRESET CONTROLS
-    // =========================================================================
-    document.getElementById('sliderPopGrowth').addEventListener('input', (e) => {
-      state.popGrowthPct = parseInt(e.target.value, 10);
-      updateDashboard();
-    });
-
-    document.getElementById('sliderWage').addEventListener('input', (e) => {
-      state.baseWage = parseFloat(e.target.value);
-      updateDashboard();
-    });
-
-    document.getElementById('sliderFringe').addEventListener('input', (e) => {
-      state.fringePct = parseInt(e.target.value, 10);
-      updateDashboard();
-    });
-
-    document.getElementById('sliderDailyHours').addEventListener('input', (e) => {
-      state.dailyHours = parseFloat(e.target.value);
-      updateDashboard();
-    });
-
-    document.getElementById('selectRoute').addEventListener('change', (e) => {
-      state.selectedRoute = e.target.value;
-      updateDashboard();
-    });
-
-    // Schedule Presets
-    const btnWeekday = document.getElementById('presetWeekday');
-    const btnFullWeek = document.getElementById('presetFullWeek');
-
-    function setActivePresetButton(activeBtn, inactiveBtn) {
-      activeBtn.classList.remove('border', 'border-slate-200', 'bg-slate-50', 'text-slate-700');
-      activeBtn.classList.add('border-2', 'border-cyred', 'bg-cyred-light', 'text-cyred');
-
-      inactiveBtn.classList.remove('border-2', 'border-cyred', 'bg-cyred-light', 'text-cyred');
-      inactiveBtn.classList.add('border', 'border-slate-200', 'bg-slate-50', 'text-slate-700');
+    function updateRouteOpacity() {
+      document.querySelectorAll("#svgRoutesLayer polyline").forEach(el => {
+        const dim = state.selectedRouteId !== null && el.dataset.routeId !== state.selectedRouteId;
+        el.setAttribute("opacity", dim ? "0.18" : "1");
+      });
+      simVehicles.forEach(v => {
+        const dim = state.selectedRouteId !== null && v.routeId !== state.selectedRouteId;
+        v.el.setAttribute("opacity", dim ? "0.18" : "1");
+      });
     }
 
-    btnWeekday.addEventListener('click', () => {
-      state.daysPerWeek = 5;
-      state.dailyHours = 11.0;
-      document.getElementById('sliderDailyHours').value = 11.0;
-      setActivePresetButton(btnWeekday, btnFullWeek);
-      updateDashboard();
-    });
+    function getPointOnPolyline(coords, progress) {
+      const wrapped = ((progress % 1) + 1) % 1;
+      const segs = coords.length - 1;
+      const scaled = wrapped * segs;
+      const idx = Math.min(Math.floor(scaled), segs - 1);
+      const t = scaled - idx;
+      const p1 = coords[idx];
+      const p2 = coords[idx + 1];
+      return [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
+    }
 
-    btnFullWeek.addEventListener('click', () => {
-      state.daysPerWeek = 7;
-      state.dailyHours = 13.5;
-      document.getElementById('sliderDailyHours').value = 13.5;
-      setActivePresetButton(btnFullWeek, btnWeekday);
-      updateDashboard();
-    });
+    function rebuildSimVehicles() {
+      const busesLayer = document.getElementById("svgBusesLayer");
+      if (!busesLayer) return;
+      busesLayer.innerHTML = "";
+      simVehicles = [];
 
-    // Reset to Baseline Button
-    document.getElementById('btnReset').addEventListener('click', () => {
-      state.popGrowthPct = 0;
-      state.baseWage = 24.0;
-      state.fringePct = 30;
-      state.dailyHours = 11.0;
-      state.daysPerWeek = 5;
-      state.selectedRoute = 'ALL';
+      state.metrics.forEach((m, rIdx) => {
+        const total = m.activeBuses;
+        for (let i = 0; i < total; i++) {
+          const isGhost = i >= m.effBaseBuses;
+          const progress = (i / total) + rIdx * 0.09;
+          const [cx, cy] = getPointOnPolyline(m.coords, progress);
 
-      document.getElementById('sliderPopGrowth').value = 0;
-      document.getElementById('sliderWage').value = 24.0;
-      document.getElementById('sliderFringe').value = 30;
-      document.getElementById('sliderDailyHours').value = 11.0;
-      document.getElementById('selectRoute').value = 'ALL';
-      setActivePresetButton(btnWeekday, btnFullWeek);
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          if (isGhost) {
+            const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            halo.setAttribute("r", "10");
+            halo.setAttribute("fill", "#F1BE48");
+            halo.setAttribute("fill-opacity", "0.45");
+            halo.setAttribute("stroke", "#1A1A1A");
+            halo.setAttribute("stroke-width", "1.6");
+            halo.setAttribute("stroke-dasharray", "3,2");
+            g.appendChild(halo);
+          }
 
-      updateDashboard();
-    });
+          const body = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          body.setAttribute("r", isGhost ? "5.5" : "6");
+          body.setAttribute("fill", isGhost ? "#C8102E" : m.color);
+          body.setAttribute("stroke", "#FFFFFF");
+          body.setAttribute("stroke-width", "2");
+          g.appendChild(body);
 
-    // Methodology Modal Handlers
-    const modal = document.getElementById('methodologyModal');
-    const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
-    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+          g.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+          busesLayer.appendChild(g);
 
-    document.getElementById('btnMethodology').addEventListener('click', openModal);
-    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-    document.getElementById('btnCloseModalBottom').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
+          simVehicles.push({
+            routeId: m.id,
+            coords: m.coords,
+            progress,
+            speed: m.speed,
+            el: g
+          });
+        }
+      });
+      updateRouteOpacity();
+    }
 
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
-      updateDashboard();
+    function animateMapLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(60, timestamp - lastTimestamp);
+      lastTimestamp = timestamp;
+
+      if (!state.isPaused) {
+        simVehicles.forEach(v => {
+          v.progress = (v.progress + v.speed * state.simSpeed * (dt / 16.67)) % 1;
+          const [cx, cy] = getPointOnPolyline(v.coords, v.progress);
+          v.el.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+        });
+      }
+      requestAnimationFrame(animateMapLoop);
+    }
+
+    /* =========================================================================
+       5. REGISTRAR CLASS BELL OVERLAY & 5-DOMAIN DATA TABLE RENDERERS
+       ========================================================================= */
+    function renderHourlyBellChart(dailyBoardings, totalActiveFleet) {
+      const container = document.getElementById("hourlyBellChart");
+      if (!container) return;
+
+      const bunchFactor = state.classBunchingPct / 65;
+      const baseSupplyCap = totalActiveFleet * 62;
+
+      container.innerHTML = HOURLY_PROFILE.map(slot => {
+        const supplySeats = Math.round(baseSupplyCap * slot.supplyWeight);
+        const demandRiders = Math.round((dailyBoardings * 0.115) * slot.demandWeight * (slot.bell ? bunchFactor : 0.92));
+
+        const maxScale = Math.max(supplySeats, demandRiders, 5200);
+        const supplyPct = Math.min(100, Math.round((supplySeats / maxScale) * 100));
+        const demandPct = Math.min(100, Math.round((demandRiders / maxScale) * 100));
+        const isOver = demandRiders > supplySeats;
+
+        return `
+          <div class="hour-col" title="${slot.hour}: ${demandRiders.toLocaleString()} riders vs ${supplySeats.toLocaleString()} seats">
+            ${slot.bell ? `<span class="bell-tag">${slot.bell}</span>` : `<span style="height:17px;"></span>`}
+            <div class="bar-pair">
+              <div class="bar-supply" style="height:${supplyPct}%;"></div>
+              <div class="bar-demand ${isOver ? "over-cap" : ""}" style="height:${demandPct}%;"></div>
+            </div>
+            <span class="hour-lbl">${slot.hour}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDomainTable() {
+      const strip = document.getElementById("domainSummaryStrip");
+      const thead = document.getElementById("domainTableHead");
+      const tbody = document.getElementById("domainTableBody");
+      if (!strip || !thead || !tbody) return;
+
+      const mList = state.metrics;
+      const d = state.activeDomain;
+
+      if (d === "reliability") {
+        const avgOtp = (mList.reduce((a, m) => a + m.onTimePct, 0) / mList.length).toFixed(1);
+        const totDropped = mList.reduce((a, m) => a + m.droppedTripsWk, 0);
+        const totGaps = mList.reduce((a, m) => a + m.headwayGapEventsWk, 0);
+
+        strip.innerHTML = `
+          <div class="mini-stat"><div class="m-lbl">System On-Time %</div><div class="m-val">${avgOtp}%</div></div>
+          <div class="mini-stat"><div class="m-lbl">Dropped Ghost Trips/Wk</div><div class="m-val">${totDropped} trips</div></div>
+          <div class="mini-stat"><div class="m-lbl">Headway Bunching Gaps</div><div class="m-val">${totGaps} events/wk</div></div>
+          <div class="mini-stat"><div class="m-lbl">Primary Failure Cause</div><div class="m-val">${state.weather === "winter" ? "Winter Range / Mech" : "Operator Shortage"}</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>CyRide Corridor</th>
+            <th class="num">Scheduled Trips/Wk</th>
+            <th class="num">Ghost Trip %</th>
+            <th class="num">Dropped Trips/Wk</th>
+            <th class="num">On-Time %</th>
+            <th class="num">Headway Gaps/Wk</th>
+            <th>Primary Root Cause</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = mList.map(m => `
+          <tr>
+            <td><span class="pill-dot" style="display:inline-block;margin-right:6px;background:${m.color};"></span><strong>${m.code}</strong> — ${m.name}</td>
+            <td class="num">${m.scheduledTripsWk.toLocaleString()}</td>
+            <td class="num"><span class="pill-badge ${m.ghostTripRatePct > 3.5 ? "pill-danger" : "pill-warn"}">${m.ghostTripRatePct}%</span></td>
+            <td class="num">${m.droppedTripsWk}</td>
+            <td class="num">${m.onTimePct}%</td>
+            <td class="num">${m.headwayGapEventsWk}</td>
+            <td>${state.weather === "winter" ? "Sub-zero cold soak + split-shift gap" : "Peak AM/PM operator vacancy"}</td>
+          </tr>
+        `).join("");
+      } else if (d === "crowding") {
+        const totBoardings = mList.reduce((a, m) => a + m.routeDailyBoardings, 0);
+        const totPassUps = mList.reduce((a, m) => a + m.passUpsDay, 0);
+
+        strip.innerHTML = `
+          <div class="mini-stat"><div class="m-lbl">Daily Campus Boardings</div><div class="m-val">${totBoardings.toLocaleString()}</div></div>
+          <div class="mini-stat"><div class="m-lbl">Daily Full-Bus Pass-Ups</div><div class="m-val">${totPassUps} riders/day</div></div>
+          <div class="mini-stat"><div class="m-lbl">Busiest Stop Hotspot</div><div class="m-val">Beardshear / Friley</div></div>
+          <div class="mini-stat"><div class="m-lbl">Headway After Ghost Buses</div><div class="m-val">${mList[0].newHeadway.toFixed(1)} min (#23)</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>CyRide Corridor</th>
+            <th class="num">Daily Boardings</th>
+            <th class="num">New Headway</th>
+            <th class="num">Peak Load vs. Cap</th>
+            <th class="num">Daily Pass-Ups</th>
+            <th>Highest-Boarding Stop</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = mList.map(m => `
+          <tr>
+            <td><span class="pill-dot" style="display:inline-block;margin-right:6px;background:${m.color};"></span><strong>${m.code}</strong></td>
+            <td class="num">${m.routeDailyBoardings.toLocaleString()}</td>
+            <td class="num"><strong>${m.newHeadway.toFixed(1)} min</strong> <span style="color:#6C727A;">(was ${m.baseHeadway.toFixed(1)}m)</span></td>
+            <td class="num"><span class="pill-badge ${m.peakLoadPct > 105 ? "pill-danger" : (m.peakLoadPct > 92 ? "pill-warn" : "pill-ok")}">${m.peakLoadPct}%</span></td>
+            <td class="num">${m.passUpsDay}</td>
+            <td>${m.busiestStop}</td>
+          </tr>
+        `).join("");
+      } else if (d === "staffing") {
+        const totNewDrivers = mList.reduce((a, m) => a + m.addedDrivers, 0);
+        const totOpenShifts = mList.reduce((a, m) => a + m.openShiftsWk, 0);
+
+        strip.innerHTML = `
+          <div class="mini-stat"><div class="m-lbl">Net New Operators Needed</div><div class="m-val">+${totNewDrivers} drivers</div></div>
+          <div class="mini-stat"><div class="m-lbl">Open Unfilled Shifts/Wk</div><div class="m-val">${totOpenShifts} shifts</div></div>
+          <div class="mini-stat"><div class="m-lbl">Student PT / Career FT</div><div class="m-val">${state.ptSharePct}% / ${100 - state.ptSharePct}%</div></div>
+          <div class="mini-stat"><div class="m-lbl">CDL Onboarding Pipeline</div><div class="m-val">${state.cdlWeeks} weeks</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>CyRide Corridor</th>
+            <th class="num">Buses (Base + Ghost)</th>
+            <th class="num">Added Paid Hrs/Wk</th>
+            <th class="num">Added Operators</th>
+            <th class="num">Open Shifts/Wk</th>
+            <th class="num">Est. Absence / Turnover</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = mList.map(m => `
+          <tr>
+            <td><span class="pill-dot" style="display:inline-block;margin-right:6px;background:${m.color};"></span><strong>${m.code}</strong></td>
+            <td class="num">${m.effBaseBuses} + <strong>${m.ghostBusesInjected}</strong> = ${m.activeBuses}</td>
+            <td class="num">+${Math.round(m.addedPaidHrsWk).toLocaleString()} hrs</td>
+            <td class="num"><strong>+${m.addedDrivers}</strong></td>
+            <td class="num">${m.openShiftsWk}</td>
+            <td class="num">${(4.2 + m.ghostTripRatePct * 0.4).toFixed(1)}%</td>
+          </tr>
+        `).join("");
+      } else if (d === "cost") {
+        const totWeeklyPayroll = mList.reduce((a, m) => a + m.weeklyPayroll, 0);
+        const totAddedPayroll = mList.reduce((a, m) => a + m.addedPayroll, 0);
+
+        strip.innerHTML = `
+          <div class="mini-stat"><div class="m-lbl">Total Weekly Operator Payroll</div><div class="m-val">$${Math.round(totWeeklyPayroll).toLocaleString()}/wk</div></div>
+          <div class="mini-stat"><div class="m-lbl">Incremental Surge Payroll</div><div class="m-val" style="color:#C8102E;">+$${Math.round(totAddedPayroll).toLocaleString()}/wk</div></div>
+          <div class="mini-stat"><div class="m-lbl">32-Wk Academic Year +&Delta;</div><div class="m-val">+$${Math.round(totAddedPayroll * 32).toLocaleString()}</div></div>
+          <div class="mini-stat"><div class="m-lbl">Paid vs. In-Service Ratio</div><div class="m-val">${(1 + state.deadheadPct / 100).toFixed(2)}×</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>CyRide Corridor</th>
+            <th class="num">Riders / Service Hr</th>
+            <th class="num">Cost / Rider</th>
+            <th class="num">In-Service Hrs/Wk</th>
+            <th class="num">Paid Hrs/Wk</th>
+            <th class="num">Weekly Labor +&Delta;</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = mList.map(m => `
+          <tr>
+            <td><span class="pill-dot" style="display:inline-block;margin-right:6px;background:${m.color};"></span><strong>${m.code}</strong></td>
+            <td class="num"><strong>${m.ridersPerServiceHr}</strong></td>
+            <td class="num">$${m.costPerRider.toFixed(2)}</td>
+            <td class="num">${Math.round(m.totalInServiceHrsWk).toLocaleString()}</td>
+            <td class="num">${Math.round(m.totalPaidHrsWk).toLocaleString()}</td>
+            <td class="num" style="color:#C8102E;font-weight:800;">+$${Math.round(m.addedPayroll).toLocaleString()}</td>
+          </tr>
+        `).join("");
+      } else {
+        const totActive = mList.reduce((a, m) => a + m.activeBuses, 0);
+        const spareRatio = Math.max(0, Math.round(((TOTAL_FLEET - totActive) / TOTAL_FLEET) * 100));
+
+        strip.innerHTML = `
+          <div class="mini-stat"><div class="m-lbl">Peak Pull-Out vs. Fleet</div><div class="m-val">${totActive} / ${TOTAL_FLEET} buses</div></div>
+          <div class="mini-stat"><div class="m-lbl">Maintenance Spare Ratio</div><div class="m-val">${spareRatio}%</div></div>
+          <div class="mini-stat"><div class="m-lbl">Indoor Heated Garage Bays</div><div class="m-val">90 bays (N. Univ)</div></div>
+          <div class="mini-stat"><div class="m-lbl">Depot BEB Chargers</div><div class="m-val">14 high-power</div></div>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th>CyRide Corridor</th>
+            <th class="num">Base Peak</th>
+            <th class="num">Ghost / Winter Relay</th>
+            <th class="num">Total Active</th>
+            <th>Busiest Stop &amp; Curb Space</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = mList.map(m => `
+          <tr>
+            <td><span class="pill-dot" style="display:inline-block;margin-right:6px;background:${m.color};"></span><strong>${m.code}</strong></td>
+            <td class="num">${m.effBaseBuses}</td>
+            <td class="num">+${m.ghostBusesInjected}</td>
+            <td class="num"><strong>${m.activeBuses}</strong></td>
+            <td>${m.busiestStop} — <span style="color:#6C727A;">${m.curbBays}</span></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    /* =========================================================================
+       6. EVENT BINDING & BOOTSTRAP
+       ========================================================================= */
+    function bindRange(id, stateKey, parser) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", e => {
+        state[stateKey] = parser(e.target.value);
+        recalculate();
+      });
+    }
+
+    function bindEvents() {
+      // Term Selector Buttons
+      document.querySelectorAll(".term-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".term-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.term = btn.dataset.term;
+          state.ridesPerStudent = state.term === "summer" ? 0.58 : (state.term === "spring" ? 1.22 : 1.28);
+          const rpsSlider = document.getElementById("sliderRidesPerStudent");
+          if (rpsSlider) rpsSlider.value = state.ridesPerStudent;
+          recalculate();
+        });
+      });
+
+      // GTFS-rt Speed Slider (1.0x to 3.0x)
+      const speedSlider = document.getElementById("sliderSimSpeed");
+      if (speedSlider) {
+        speedSlider.addEventListener("input", e => {
+          state.simSpeed = parseFloat(e.target.value);
+          const readout = document.getElementById("valSimSpeed");
+          if (readout) readout.textContent = `${state.simSpeed.toFixed(1)}×`;
+        });
+      }
+
+      const toggleSimBtn = document.getElementById("btnToggleSim");
+      if (toggleSimBtn) {
+        toggleSimBtn.addEventListener("click", () => {
+          state.isPaused = !state.isPaused;
+          toggleSimBtn.textContent = state.isPaused ? "Resume" : "Pause";
+          const dot = document.getElementById("liveDot");
+          if (dot) dot.style.background = state.isPaused ? "#94A3B8" : "#16A34A";
+        });
+      }
+
+      bindRange("sliderPopGrowth", "popGrowthPct", parseInt);
+      bindRange("sliderRidesPerStudent", "ridesPerStudent", parseFloat);
+      bindRange("sliderClassBunching", "classBunchingPct", parseInt);
+      bindRange("sliderHourlyWage", "hourlyWage", parseFloat);
+      bindRange("sliderPtShare", "ptSharePct", parseInt);
+      bindRange("sliderCdlWeeks", "cdlWeeks", parseInt);
+      bindRange("sliderDeadhead", "deadheadPct", parseInt);
+      bindRange("sliderBebShare", "bebSharePct", parseInt);
+      bindRange("sliderBebPrice", "bebUnitPriceM", parseFloat);
+      bindRange("sliderFtaMatch", "ftaMatchPct", parseInt);
+
+      // Ames Weather Toggle (Standard vs. Sub-Zero Iowa Winter)
+      document.querySelectorAll(".weather-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".weather-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.weather = btn.dataset.weather;
+          recalculate();
+        });
+      });
+
+      // Campus Space & Parking Checkboxes
+      ["chkNewDorm", "chkLotClosure", "chkNewAcademic"].forEach((id, idx) => {
+        const keys = ["newDorm", "lotClosure", "newAcademic"];
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("change", e => {
+            state[keys[idx]] = e.target.checked;
+            recalculate();
+          });
+        }
+      });
+
+      // 5-Domain Analytics Tabs
+      document.querySelectorAll(".domain-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".domain-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.activeDomain = tab.dataset.domain;
+          renderDomainTable();
+        });
+      });
+
+      // Reset Button
+      const resetBtn = document.getElementById("btnResetAll");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.popGrowthPct = 12;
+          state.weather = "mild";
+          state.ridesPerStudent = state.term === "summer" ? 0.58 : (state.term === "spring" ? 1.22 : 1.28);
+          state.classBunchingPct = 68;
+          state.newDorm = true;
+          state.lotClosure = false;
+          state.newAcademic = false;
+          state.hourlyWage = 22.89;
+          state.ptSharePct = 65;
+          state.cdlWeeks = 5;
+          state.deadheadPct = 12;
+          state.bebSharePct = 25;
+          state.bebUnitPriceM = 1.15;
+          state.ftaMatchPct = 80;
+
+          document.querySelectorAll(".weather-btn").forEach(b => b.classList.toggle("active", b.dataset.weather === "mild"));
+          const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+          const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+
+          setVal("sliderPopGrowth", 12);
+          setVal("sliderRidesPerStudent", state.ridesPerStudent);
+          setVal("sliderClassBunching", 68);
+          setChk("chkNewDorm", true);
+          setChk("chkLotClosure", false);
+          setChk("chkNewAcademic", false);
+          setVal("sliderHourlyWage", 22.89);
+          setVal("sliderPtShare", 65);
+          setVal("sliderCdlWeeks", 5);
+          setVal("sliderDeadhead", 12);
+          setVal("sliderBebShare", 25);
+          setVal("sliderBebPrice", 1.15);
+          setVal("sliderFtaMatch", 80);
+          recalculate();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildStaticWmataMap();
+      bindEvents();
+      recalculate();
+      requestAnimationFrame(animateMapLoop);
     });
   </script>
 </body>
