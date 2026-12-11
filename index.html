@@ -1246,18 +1246,304 @@
       color: var(--text-secondary);
       margin-top: 1px;
     }
+
+    /* =========================================================================
+       7. MULTI-PAGE NAVIGATION, 3-BAR HAMBURGER DRAWER & SUPERSET KPI CARDS (v5)
+       ========================================================================= */
+    .hamburger-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      width: 40px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: var(--isu-gold);
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 19px;
+      height: 2.2px;
+      background: #FFFFFF;
+      border-radius: 2px;
+    }
+
+    /* Slide-Out Navigation Drawer */
+    .nav-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 60;
+      display: none;
+    }
+
+    .nav-drawer-backdrop.open {
+      display: block;
+    }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 310px;
+      max-width: 85vw;
+      background: #FFFFFF;
+      z-index: 70;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--isu-gold);
+    }
+
+    .drawer-header h2 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      font-weight: 800;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .drawer-section-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 14px 18px 6px;
+    }
+
+    .drawer-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 4px solid transparent;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+
+    .drawer-nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--isu-cardinal);
+    }
+
+    .drawer-nav-item.active {
+      background: var(--isu-cardinal-tint);
+      border-left-color: var(--isu-cardinal);
+      color: var(--isu-cardinal);
+    }
+
+    /* Superset-Style Horizontal Page Tabs Bar */
+    .page-tabs-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .page-tab-link {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    .page-tab-link:hover {
+      color: var(--isu-cardinal);
+    }
+
+    .page-tab-link.active {
+      color: var(--isu-cardinal);
+      border-bottom-color: var(--isu-cardinal);
+    }
+
+    /* Sparkline KPI Cards (Superset Summary Style) */
+    .kpi-card-clean {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px 0;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-sparkline {
+      width: calc(100% + 32px);
+      margin-left: -16px;
+      height: 34px;
+      display: block;
+      margin-top: 10px;
+    }
+
+    /* Page View Visibility */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Net-Zero Electrification CBA Grid */
+    .cba-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cba-kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid #15803D;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .cba-kpi.cardinal {
+      border-top-color: var(--isu-cardinal);
+    }
+
+    .cba-kpi .c-lbl {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cba-kpi .c-val {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 3px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cba-kpi .c-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
   </style>
 </head>
 <body>
 
+  <!-- 3-BAR HAMBURGER SLIDE-OUT NAVIGATION DRAWER -->
+  <div class="nav-drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="Dashboard Pages Menu">
+    <div class="drawer-header">
+      <h2>CYRIDE ANALYTICS PAGES</h2>
+      <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Close Menu">&times;</button>
+    </div>
+
+    <div class="drawer-section-lbl">Executive Overview</div>
+    <button type="button" class="drawer-nav-item active" data-page="summary">
+      <span>1. Summary &amp; Live Ames Map</span>
+      <span style="font-size:0.7rem; color:#C8102E;">Home</span>
+    </button>
+
+    <div class="drawer-section-lbl">5 Operations &amp; HR Domains</div>
+    <button type="button" class="drawer-nav-item" data-page="reliability">
+      <span>2. Reliability &amp; Ghost Trips</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="crowding">
+      <span>3. Crowding &amp; Pass-Ups</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="staffing">
+      <span>4. HR Staffing &amp; Training</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="cost">
+      <span>5. Cost &amp; Productivity</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="fleet">
+      <span>6. Fleet &amp; Curb Space</span>
+    </button>
+
+    <div class="drawer-section-lbl">Campus Schedule &amp; Net-Zero Fleet</div>
+    <button type="button" class="drawer-nav-item" data-page="registrar">
+      <span>7. Registrar Class Bells &amp; Seat-Miles</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="winter">
+      <span>8. Winterization &amp; Tripartite Funding</span>
+    </button>
+    <button type="button" class="drawer-nav-item" data-page="netzero">
+      <span>9. Net-Zero Electrification CBA</span>
+      <span class="kpi-tag tag-green">New</span>
+    </button>
+  </aside>
+
   <!-- ISU UTILITY BAR (Book Store Inspired) -->
   <div class="isu-utility-strip">
-    City of Ames &amp; Iowa State University Transit Operations • <span>Zero-CapEx Labor &amp; Headway Modeling</span> • GTFS-rt + Registrar + Campus Space Integration
+    City of Ames &amp; Iowa State University Transit Operations • <span>Multi-Page Executive Workspace</span> • Use the 3-Bar Menu or Tabs Below to Switch Views
   </div>
 
-  <!-- OFFICIAL ISU CARDINAL RED HEADER -->
+  <!-- OFFICIAL ISU CARDINAL RED HEADER WITH 3-BAR HAMBURGER BUTTON -->
   <header class="isu-header">
     <div class="isu-wordmark">
+      <button type="button" class="hamburger-btn" id="btnOpenDrawer" aria-label="Open Navigation Menu" title="Open Pages Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <div class="isu-crest">
         <span class="line1">IOWA STATE</span>
         <span class="line2">UNIVERSITY</span>
@@ -1265,12 +1551,25 @@
       <div class="app-title-block">
         <h1>
           CYRIDE OPERATIONS &amp; HR LABOR PLANNER
-          <span class="badge-v3">v4.0 • Ames Winterization &amp; Fleet CapEx</span>
+          <span class="badge-v3">v5.0 • Multi-Page &amp; Net-Zero CBA</span>
         </h1>
-        <p>Linking ISU Enrollment, Class Bell Schedules, Campus Space &amp; Winter Fleet Reliability to Headways &amp; Operator Payroll</p>
+        <p>Ames, Iowa Transit Headway Simulator, Operator Payroll Model &amp; Fleet Electrification Cost-Benefit Analysis</p>
       </div>
     </div>
   </header>
+
+  <!-- SUPERSET-STYLE CLEAN PAGE TAB BAR -->
+  <div class="page-tabs-bar" role="tablist" aria-label="Dashboard Page Tabs">
+    <button type="button" class="page-tab-link active" data-page="summary">Summary &amp; Map</button>
+    <button type="button" class="page-tab-link" data-page="reliability">Reliability &amp; Ghost Trips</button>
+    <button type="button" class="page-tab-link" data-page="crowding">Crowding &amp; Pass-Ups</button>
+    <button type="button" class="page-tab-link" data-page="staffing">HR Staffing &amp; Training</button>
+    <button type="button" class="page-tab-link" data-page="cost">Cost &amp; Productivity</button>
+    <button type="button" class="page-tab-link" data-page="fleet">Fleet &amp; Curb Space</button>
+    <button type="button" class="page-tab-link" data-page="registrar">Class Bells Overlay</button>
+    <button type="button" class="page-tab-link" data-page="winter">Winterization &amp; Funding</button>
+    <button type="button" class="page-tab-link" data-page="netzero">Net-Zero Electrification CBA</button>
+  </div>
 
   <!-- SECONDARY WHITE SUB-BAR WITH TERM SELECTOR & 2x-3x SPEED SLIDER -->
   <nav class="sub-navbar" aria-label="Simulation Controls">
@@ -1293,61 +1592,10 @@
   <!-- MAIN WORKSPACE -->
   <div class="container">
 
-    <!-- HEADLINE VIEW: THE 4 REQUESTED PRIMARY METRICS -->
-    <section class="headline-kpis" aria-label="Headline Operational Metrics">
-      <!-- 1. Ghost Trip Rate -->
-      <div class="kpi-card">
-        <div class="kpi-eyebrow">
-          <span>1. Ghost Trip Rate</span>
-          <span class="kpi-tag tag-red" id="tagGhostCause">No Driver: 64%</span>
-        </div>
-        <div class="kpi-main-num" id="kpiGhostRate">2.8%</div>
-        <div class="kpi-subtext" id="subGhostDetail">
-          <strong>34 dropped trips/wk</strong> • Breakdown: 24% • GPS/Feed: 12%
-        </div>
-      </div>
-
-      <!-- 2. Stop Pass-Ups -->
-      <div class="kpi-card gold-top">
-        <div class="kpi-eyebrow">
-          <span>2. Stop Pass-Ups (Full Buses)</span>
-          <span class="kpi-tag tag-amber" id="tagPassUpHotspot">Peak: Friley / MU</span>
-        </div>
-        <div class="kpi-main-num" id="kpiPassUps">118 / day</div>
-        <div class="kpi-subtext" id="subPassUpDetail">
-          Peak load at <strong>108% seated/standee cap</strong> during class bells
-        </div>
-      </div>
-
-      <!-- 3. Riders per Service Hour -->
-      <div class="kpi-card">
-        <div class="kpi-eyebrow">
-          <span>3. Riders per Service Hour</span>
-          <span class="kpi-tag tag-green" id="tagProdStatus">High Efficiency</span>
-        </div>
-        <div class="kpi-main-num" id="kpiRidersPerHr">46.4</div>
-        <div class="kpi-subtext" id="subRidersHrDetail">
-          Cost/Rider: <strong>$0.68</strong> • Paid vs. In-Service: <strong>1.12×</strong>
-        </div>
-      </div>
-
-      <!-- 4. Open Driver Shifts -->
-      <div class="kpi-card gold-top">
-        <div class="kpi-eyebrow">
-          <span>4. Open Driver Shifts</span>
-          <span class="kpi-tag tag-amber" id="tagOvertime">OT: 9.4%</span>
-        </div>
-        <div class="kpi-main-num" id="kpiOpenShifts">19 shifts/wk</div>
-        <div class="kpi-subtext" id="subOpenShiftsDetail">
-          <strong>14 in CDL training</strong> • Avg time-to-hire: <strong>34 days</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- TWO-COLUMN BODY -->
+    <!-- TWO-COLUMN BODY (Persistent Left Filters + Clean Multi-Page Right Canvas) -->
     <div class="main-grid">
 
-      <!-- LEFT SIDEBAR: DEMAND, CAMPUS SPACE, HR & FLEET CONTROLS -->
+      <!-- LEFT SIDEBAR: PERSISTENT GLOBAL FILTERS (Like Superset Left Panel) -->
       <aside class="sidebar">
 
         <!-- Panel 1: ISU Enrollment & Term Demand -->
@@ -1517,169 +1765,230 @@
 
       </aside>
 
-      <!-- RIGHT COLUMN: WMATA-STYLE SCHEMATIC MAP, CLASS BELL CHART, DIESEL VS BEB & 5-DOMAIN TABLE -->
+      <!-- RIGHT COLUMN: MULTI-PAGE WORKSPACE -->
       <div class="right-column">
 
-        <!-- WMATA-STYLE SCHEMATIC AMES TRANSIT MAP -->
-        <section class="map-card">
-          <div class="map-topbar">
-            <div>
-              <h2>CyRide 1:1 Ames Street-Grid &amp; Google Maps Live View</h2>
-              <p>Switch between the official CyRide schematic diagram and real-time Ames Google Maps • Click any route pill to isolate</p>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-              <div class="map-mode-switch" role="group" aria-label="Map View Mode">
-                <button type="button" class="map-mode-btn active" data-mapmode="schematic">CyRide Schematic</button>
-                <button type="button" class="map-mode-btn" data-mapmode="google">Google Maps (Ames, IA)</button>
+        <!-- ===================================================================
+             PAGE 1: CLEAN EXECUTIVE SUMMARY (KPI SPARKLINE CARDS + AMES MAP)
+             =================================================================== -->
+        <div class="page-view active" id="page-summary">
+          <!-- Superset-Inspired 4 Headline Sparkline KPI Cards -->
+          <section class="headline-kpis" aria-label="Headline Operational Metrics" style="margin-bottom:0;">
+            <!-- 1. Ghost Trip Rate -->
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow">
+                  <span>1. Ghost Trip Rate</span>
+                  <span class="kpi-tag tag-red" id="tagGhostCause">No Driver: 64%</span>
+                </div>
+                <div class="kpi-main-num" id="kpiGhostRate">2.8%</div>
+                <div class="kpi-subtext" id="subGhostDetail">
+                  <strong>34 dropped trips/wk</strong> • Breakdown: 24% • GPS/Feed: 12%
+                </div>
               </div>
-              <div class="route-pills" id="routeFilterPills">
-                <!-- Populated by JS -->
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,26 Q40,22 80,18 T150,12 T200,8 L200,34 L0,34 Z" fill="rgba(200,16,46,0.14)" />
+                <path d="M0,26 Q40,22 80,18 T150,12 T200,8" fill="none" stroke="#C8102E" stroke-width="2.2" />
+              </svg>
+            </div>
+
+            <!-- 2. Stop Pass-Ups -->
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow">
+                  <span>2. Stop Pass-Ups (Full Buses)</span>
+                  <span class="kpi-tag tag-amber" id="tagPassUpHotspot">Peak: Friley / MU</span>
+                </div>
+                <div class="kpi-main-num" id="kpiPassUps">118 / day</div>
+                <div class="kpi-subtext" id="subPassUpDetail">
+                  Peak load at <strong>108% seated/standee cap</strong> during class bells
+                </div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,28 Q50,24 100,14 T160,16 T200,7 L200,34 L0,34 Z" fill="rgba(241,190,72,0.24)" />
+                <path d="M0,28 Q50,24 100,14 T160,16 T200,7" fill="none" stroke="#B48312" stroke-width="2.2" />
+              </svg>
+            </div>
+
+            <!-- 3. Riders per Service Hour -->
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow">
+                  <span>3. Riders per Service Hour</span>
+                  <span class="kpi-tag tag-green" id="tagProdStatus">High Efficiency</span>
+                </div>
+                <div class="kpi-main-num" id="kpiRidersPerHr">46.4</div>
+                <div class="kpi-subtext" id="subRidersHrDetail">
+                  Cost/Rider: <strong>$0.68</strong> • Paid vs. In-Service: <strong>1.12×</strong>
+                </div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,22 Q45,14 95,16 T155,10 T200,9 L200,34 L0,34 Z" fill="rgba(21,128,61,0.14)" />
+                <path d="M0,22 Q45,14 95,16 T155,10 T200,9" fill="none" stroke="#15803D" stroke-width="2.2" />
+              </svg>
+            </div>
+
+            <!-- 4. Open Driver Shifts -->
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow">
+                  <span>4. Open Driver Shifts</span>
+                  <span class="kpi-tag tag-amber" id="tagOvertime">OT: 9.4%</span>
+                </div>
+                <div class="kpi-main-num" id="kpiOpenShifts">19 shifts/wk</div>
+                <div class="kpi-subtext" id="subOpenShiftsDetail">
+                  <strong>14 in CDL training</strong> • Avg time-to-hire: <strong>34 days</strong>
+                </div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,25 Q55,21 105,19 T165,11 T200,6 L200,34 L0,34 Z" fill="rgba(3,105,161,0.14)" />
+                <path d="M0,25 Q55,21 105,19 T165,11 T200,6" fill="none" stroke="#0369A1" stroke-width="2.2" />
+              </svg>
+            </div>
+          </section>
+
+          <!-- Secondary Row of 4 Superset-Style Labor & Budget Summary Cards -->
+          <section class="headline-kpis" aria-label="Labor and Budget Summary Cards" style="margin-bottom:0;">
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow"><span>Weekly Surge Payroll +&Delta;</span><span class="kpi-tag tag-red">$0 Bus CapEx</span></div>
+                <div class="kpi-main-num" id="sumCardPayroll">+$19,564/wk</div>
+                <div class="kpi-subtext" id="sumCardAcademicYr">32-Wk Academic Yr: <strong>+$626,048</strong></div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,29 Q60,24 120,15 T200,5 L200,34 L0,34 Z" fill="rgba(200,16,46,0.12)" />
+                <path d="M0,29 Q60,24 120,15 T200,5" fill="none" stroke="#C8102E" stroke-width="2" />
+              </svg>
+            </div>
+
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow"><span>Added Operators Required</span><span class="kpi-tag tag-amber">Split Shift</span></div>
+                <div class="kpi-main-num" id="sumCardDrivers">+27 Drivers</div>
+                <div class="kpi-subtext" id="sumCardHrs">Added Paid Hours: <strong>+695 hrs/wk</strong></div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,27 Q50,23 110,16 T200,8 L200,34 L0,34 Z" fill="rgba(180,131,18,0.16)" />
+                <path d="M0,27 Q50,23 110,16 T200,8" fill="none" stroke="#B48312" stroke-width="2" />
+              </svg>
+            </div>
+
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow"><span>#23 Orange Peak Headway</span><span class="kpi-tag tag-green">Sooner Arrivals</span></div>
+                <div class="kpi-main-num" id="sumCardOrangeHw">2.1 min</div>
+                <div class="kpi-subtext" id="sumCardOrangeSub">Baseline: <strong>2.5 min</strong> (12 &rarr; 14 buses)</div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,10 Q60,15 120,21 T200,27 L200,34 L0,34 Z" fill="rgba(21,128,61,0.12)" />
+                <path d="M0,10 Q60,15 120,21 T200,27" fill="none" stroke="#15803D" stroke-width="2" />
+              </svg>
+            </div>
+
+            <div class="kpi-card-clean">
+              <div>
+                <div class="kpi-eyebrow"><span>Active Peak Fleet Pull-Out</span><span class="kpi-tag tag-green">88-Bus Fleet</span></div>
+                <div class="kpi-main-num" id="sumCardFleet">64 / 88</div>
+                <div class="kpi-subtext" id="sumCardSpare">Maintenance Spare Ratio: <strong>27%</strong></div>
+              </div>
+              <svg class="kpi-sparkline" viewBox="0 0 200 34" preserveAspectRatio="none">
+                <path d="M0,24 Q70,20 130,15 T200,11 L200,34 L0,34 Z" fill="rgba(71,85,105,0.14)" />
+                <path d="M0,24 Q70,20 130,15 T200,11" fill="none" stroke="#475569" stroke-width="2" />
+              </svg>
+            </div>
+          </section>
+
+          <!-- 1:1 AMES STREET-GRID & GOOGLE MAPS LIVE VIEW (Kept on First Page) -->
+          <section class="map-card">
+            <div class="map-topbar">
+              <div>
+                <h2>CyRide 1:1 Ames Street-Grid &amp; Google Maps Live View</h2>
+                <p>Switch between the official CyRide schematic diagram and real-time Ames Google Maps • Click any route pill to isolate</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <div class="map-mode-switch" role="group" aria-label="Map View Mode">
+                  <button type="button" class="map-mode-btn active" data-mapmode="schematic">CyRide Schematic</button>
+                  <button type="button" class="map-mode-btn" data-mapmode="google">Google Maps (Ames, IA)</button>
+                </div>
+                <div class="route-pills" id="routeFilterPills">
+                  <!-- Populated by JS -->
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="wmata-frame">
-            <svg id="wmataSvg" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1 to 1 hyper-realistic CyRide system map of Ames, Iowa">
-              <!-- Base Urban Land Mass (Official CyRide Map Gray) -->
-              <rect width="1040" height="620" fill="#DDDDDF" />
-
-              <!-- Parks, Golf Courses & Campus Green Space -->
-              <g id="svgParksLayer">
-                <!-- ISU Central Campus Lawn -->
-                <polygon points="345,252 465,252 465,332 345,332" fill="#B7D99C" />
-                <!-- Brookside Park -->
-                <polygon points="478,242 528,242 528,312 478,312" fill="#B7D99C" />
-                <!-- Veenker Memorial Golf Course & Stuart Smith Park -->
-                <polygon points="295,125 405,125 405,212 295,212" fill="#B7D99C" opacity="0.82" />
-                <!-- Moore Memorial Park -->
-                <polygon points="265,65 340,65 340,120 265,120" fill="#B7D99C" opacity="0.75" />
-                <!-- Ada Hayden Heritage Park (North) -->
-                <polygon points="565,10 645,10 645,62 565,62" fill="#B7D99C" opacity="0.8" />
-                <!-- Homewood Golf Course & River Valley Park -->
-                <polygon points="665,130 745,130 745,235 665,235" fill="#B7D99C" opacity="0.82" />
-                <!-- Coldwater Golf Links -->
-                <polygon points="585,415 660,415 660,470 585,470" fill="#B7D99C" opacity="0.8" />
-                <!-- Arboretum / Reiman Gardens -->
-                <polygon points="380,415 445,415 445,455 380,455" fill="#B7D99C" opacity="0.85" />
-                <!-- Emma McCarthy Lee Park (West Ames) -->
-                <polygon points="155,235 255,235 255,282 155,282" fill="#B7D99C" opacity="0.82" />
-              </g>
-
-              <!-- Waterways: South Skunk River, Ioway Creek & Lake LaVerne -->
-              <g id="svgWaterLayer">
-                <!-- South Skunk River (East) -->
-                <path d="M 635,0 Q 655,75 685,125 T 735,245 T 795,385 T 825,520 L 835,620" fill="none" stroke="#85C7E8" stroke-width="11" stroke-linecap="round" />
-                <!-- Ioway Creek (Central-West to South-East) -->
-                <path d="M 275,205 Q 320,235 470,248 T 535,345 T 615,410 T 765,455 L 805,470" fill="none" stroke="#85C7E8" stroke-width="8" stroke-linecap="round" />
-                <!-- Lake LaVerne -->
-                <ellipse cx="388" cy="322" rx="18" ry="6.5" fill="#85C7E8" />
-                <text x="698" y="185" class="water-label" transform="rotate(68 698,185)">South Skunk River</text>
-                <text x="538" y="340" class="water-label" transform="rotate(42 538,340)">Ioway Creek</text>
-              </g>
-
-              <!-- Ames Municipal Airport Runways (Bottom Center-East) -->
-              <g id="svgAirportLayer" opacity="0.85">
-                <polygon points="535,515 660,515 650,605 525,605" fill="#CFCFD2" stroke="#B4B6BC" stroke-width="1" />
-                <line x1="552" y1="595" x2="615" y2="522" stroke="#787B82" stroke-width="6" />
-                <line x1="560" y1="538" x2="642" y2="582" stroke="#787B82" stroke-width="5" />
-                <text x="615" y="512" class="station-sub">Ames Municipal Airport</text>
-              </g>
-
-              <!-- 1:1 Ames Arterial & Collector Street Grid -->
-              <g id="svgStreetsLayer" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                <!-- Major Highways: US-30 & I-35 -->
-                <path d="M 15,468 L 410,468 Q 520,468 615,495 L 1030,495" stroke="#F8FAFC" stroke-width="7.5" />
-                <path d="M 885,10 L 885,610" stroke="#F8FAFC" stroke-width="7.5" />
-
-                <!-- East-West Arterials: Ontario St, 24th St, 13th St, Lincoln Way, Mortensen Rd -->
-                <line x1="25" y1="218" x2="310" y2="218" stroke-width="4.5" /> <!-- Ontario St -->
-                <line x1="395" y1="138" x2="670" y2="138" stroke-width="4.5" /> <!-- 24th St -->
-                <line x1="310" y1="228" x2="885" y2="228" stroke-width="5" />   <!-- 13th St -->
-                <line x1="25" y1="332" x2="1025" y2="332" stroke-width="6" />  <!-- Lincoln Way -->
-                <line x1="125" y1="418" x2="315" y2="418" stroke-width="4.5" /><!-- Mortensen Rd -->
-                <line x1="535" y1="362" x2="735" y2="362" stroke-width="4" />  <!-- SE 5th / S 4th St -->
-                <line x1="535" y1="405" x2="735" y2="405" stroke-width="4" />  <!-- S 16th St -->
-                <line x1="410" y1="42" x2="625" y2="42" stroke-width="4" />    <!-- Bloomington Rd -->
-
-                <!-- North-South Arterials: Dotson, State, Welch, Sheldon, University, Stange, Duff, Grand -->
-                <line x1="125" y1="218" x2="125" y2="418" stroke-width="4" />  <!-- Dotson / Tripp -->
-                <line x1="265" y1="218" x2="265" y2="418" stroke-width="4" />  <!-- State Ave -->
-                <line x1="342" y1="228" x2="342" y2="418" stroke-width="4" />  <!-- Sheldon / Hayward -->
-                <line x1="365" y1="332" x2="365" y2="428" stroke-width="4" />  <!-- Welch Ave -->
-                <line x1="408" y1="42" x2="408" y2="252" stroke-width="4.5" /> <!-- Stange Rd -->
-                <line x1="472" y1="228" x2="472" y2="472" stroke-width="5.5" /><!-- University Blvd -->
-                <line x1="565" y1="228" x2="565" y2="332" stroke-width="4" />  <!-- Kellogg / Clark -->
-                <line x1="615" y1="42" x2="615" y2="332" stroke-width="5" />   <!-- Grand Ave -->
-                <line x1="678" y1="138" x2="678" y2="595" stroke-width="5.5" /><!-- Duff Ave / S Duff -->
-                <line x1="455" y1="468" x2="455" y2="595" stroke-width="4.5" /><!-- S Dakota / Research Pkwy -->
-                <line x1="945" y1="228" x2="945" y2="495" stroke-width="4" />  <!-- Dayton Ave (EASE) -->
-
-                <!-- Fine Residential & Campus Grid Blocks -->
-                <g stroke-width="2" opacity="0.82">
-                  <line x1="45" y1="255" x2="265" y2="255" />
-                  <line x1="45" y1="292" x2="265" y2="292" />
-                  <line x1="78" y1="218" x2="78" y2="418" />
-                  <line x1="175" y1="218" x2="175" y2="418" />
-                  <line x1="220" y1="218" x2="220" y2="418" />
-                  <line x1="345" y1="288" x2="472" y2="288" />
-                  <line x1="408" y1="182" x2="678" y2="182" />
-                  <line x1="408" y1="92" x2="615" y2="92" />
-                  <line x1="465" y1="42" x2="465" y2="138" />
-                  <line x1="518" y1="42" x2="518" y2="332" />
-                  <line x1="565" y1="138" x2="565" y2="228" />
-                  <line x1="648" y1="138" x2="648" y2="332" />
-                  <line x1="885" y1="280" x2="1015" y2="280" />
-                  <line x1="885" y1="382" x2="1015" y2="382" />
+            <div class="wmata-frame">
+              <svg id="wmataSvg" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1 to 1 hyper-realistic CyRide system map of Ames, Iowa">
+                <!-- Layer 0: Ames Geographic Base Map (Parks, Rivers, Highways, Arterial Streets, Campus) -->
+                <g id="svgBaseLayer">
+                  <rect width="1040" height="620" fill="#E6E7E9" />
+                  <!-- Campus & City Parks / Golf Courses -->
+                  <rect x="330" y="235" width="145" height="105" rx="12" fill="#D5E4CE" />
+                  <rect x="445" y="135" width="95" height="85" rx="10" fill="#D5E4CE" />
+                  <rect x="275" y="125" width="115" height="90" rx="10" fill="#D5E4CE" />
+                  <rect x="455" y="385" width="85" height="65" rx="8" fill="#D5E4CE" />
+                  <!-- Ioway Creek & South Skunk River -->
+                  <path d="M 495,0 C 495,120 510,220 505,330 C 500,440 535,520 555,620" fill="none" stroke="#93C5FD" stroke-width="11" stroke-linecap="round" />
+                  <path d="M 760,0 C 755,180 775,360 765,620" fill="none" stroke="#93C5FD" stroke-width="14" stroke-linecap="round" />
+                  <ellipse cx="385" cy="312" rx="16" ry="7" fill="#60A5FA" />
+                  <text x="514" y="195" class="water-label" transform="rotate(88 514 195)">Ioway Creek</text>
+                  <text x="776" y="280" class="water-label" transform="rotate(90 776 280)">South Skunk River</text>
+                  <!-- Union Pacific Rail Corridors -->
+                  <line x1="0" y1="278" x2="1040" y2="278" stroke="#64748B" stroke-width="2.5" stroke-dasharray="6,4" />
+                  <line x1="395" y1="0" x2="535" y2="278" stroke="#64748B" stroke-width="2.5" stroke-dasharray="6,4" />
+                  <!-- US-30 & I-35 Highways -->
+                  <line x1="0" y1="482" x2="1040" y2="482" stroke="#CBD5E1" stroke-width="10" />
+                  <line x1="0" y1="482" x2="1040" y2="482" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="10,8" />
+                  <line x1="875" y1="0" x2="875" y2="620" stroke="#CBD5E1" stroke-width="11" />
+                  <line x1="875" y1="0" x2="875" y2="620" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="10,8" />
+                  <!-- Ames Major Arterial Street Grid -->
+                  <g stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
+                    <line x1="25" y1="332" x2="865" y2="332" />
+                    <line x1="25" y1="228" x2="750" y2="228" />
+                    <line x1="25" y1="138" x2="750" y2="138" />
+                    <line x1="25" y1="42" x2="750" y2="42" />
+                    <line x1="115" y1="418" x2="385" y2="418" />
+                    <line x1="472" y1="385" x2="750" y2="385" />
+                    <line x1="408" y1="25" x2="408" y2="332" />
+                    <line x1="472" y1="228" x2="472" y2="585" />
+                    <line x1="615" y1="25" x2="615" y2="332" />
+                    <line x1="678" y1="25" x2="678" y2="585" />
+                    <line x1="125" y1="218" x2="125" y2="430" />
+                    <line x1="265" y1="218" x2="265" y2="430" />
+                    <line x1="352" y1="255" x2="352" y2="445" />
+                  </g>
+                  <!-- Street & Highway Labels -->
+                  <text x="195" y="326" class="street-label">LINCOLN WAY</text>
+                  <text x="695" y="326" class="street-label">E. LINCOLN WAY</text>
+                  <text x="480" y="222" class="street-label">13TH ST</text>
+                  <text x="480" y="132" class="street-label">24TH ST</text>
+                  <text x="684" y="205" class="street-label" transform="rotate(90 684 205)">S. DUFF AVE (US-69)</text>
+                  <text x="621" y="175" class="street-label" transform="rotate(90 621 175)">GRAND AVE</text>
+                  <text x="478" y="452" class="street-label" transform="rotate(90 478 452)">UNIVERSITY BLVD</text>
+                  <text x="215" y="477" class="street-label">US HIGHWAY 30</text>
+                  <text x="883" y="210" class="street-label" transform="rotate(90 883 210)">INTERSTATE 35</text>
+                  <!-- Official Style Compass Rose -->
+                  <g transform="translate(88, 72)">
+                    <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+                    <polygon points="0,-21 6,-6 -6,-6" fill="#C8102E" />
+                    <polygon points="0,21 6,6 -6,6" fill="#0076BD" />
+                    <polygon points="21,0 6,6 6,-6" fill="#F1BE48" />
+                    <polygon points="-21,0 -6,6 -6,-6" fill="#009E49" />
+                    <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1A1A1A">N</text>
+                  </g>
                 </g>
-              </g>
 
-              <!-- Union Pacific Railroad Tracks (Authentic Cross-Hatch Rail Lines) -->
-              <g id="svgRailLayer">
-                <!-- Main East-West UP Line through Downtown & North of Campus -->
-                <path d="M 10,185 L 355,222 L 515,262 L 625,305 L 1030,275" fill="none" stroke="#4B5563" stroke-width="2.2" />
-                <path d="M 10,185 L 355,222 L 515,262 L 625,305 L 1030,275" fill="none" stroke="#4B5563" stroke-width="6" stroke-dasharray="1.5,6" />
-                <!-- North-South UP Spine -->
-                <path d="M 412,5 L 495,180 L 585,292 L 585,615" fill="none" stroke="#4B5563" stroke-width="2" />
-                <path d="M 412,5 L 495,180 L 585,292 L 585,615" fill="none" stroke="#4B5563" stroke-width="5.5" stroke-dasharray="1.5,6" />
-              </g>
+                <!-- Layer 1: CyRide Route Polylines -->
+                <g id="svgRoutesLayer"></g>
 
-              <!-- Street & Highway Labels -->
-              <g id="svgStreetLabels">
-                <text x="155" y="328" class="street-label">LINCOLN WAY</text>
-                <text x="745" y="328" class="street-label">E LINCOLN WAY</text>
-                <text x="480" y="224" class="street-label">13TH ST</text>
-                <text x="478" y="134" class="street-label">24TH ST</text>
-                <text x="175" y="414" class="street-label">MORTENSEN RD</text>
-                <text x="476" y="405" class="street-label" transform="rotate(90 476,405)">UNIVERSITY BLVD</text>
-                <text x="683" y="265" class="street-label" transform="rotate(90 683,265)">DUFF AVE</text>
-                <text x="620" y="195" class="street-label" transform="rotate(90 620,195)">GRAND AVE</text>
-                <text x="413" y="120" class="street-label" transform="rotate(90 413,120)">STANGE RD</text>
-                <text x="275" y="464" class="street-label">US HWY 30</text>
-                <text x="892" y="120" class="street-label" transform="rotate(90 892,120)">I-35</text>
-              </g>
+                <!-- Layer 2: CyRide Time-Point Squares & Red "T" Transfer Diamonds -->
+                <g id="svgStationsLayer"></g>
 
-              <!-- Compass Rose (Top Left, Official CyRide Multi-Color Diamond Style) -->
-              <g transform="translate(245, 72) scale(0.85)">
-                <polygon points="0,-24 8,-8 0,-12 -8,-8" fill="#D9232E" />
-                <polygon points="24,0 8,8 12,0 8,-8" fill="#F37021" />
-                <polygon points="0,24 8,8 0,12 -8,8" fill="#009E49" />
-                <polygon points="-24,0 -8,8 -12,0 -8,-8" fill="#0076BD" />
-                <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" />
-                <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="900" fill="#1E293B">N</text>
-              </g>
+                <!-- Layer 3: Campus & City Landmark Labels -->
+                <g id="svgLabelsLayer"></g>
 
-              <!-- Layer 1: 1:1 CyRide Street-Following Route Polylines -->
-              <g id="svgRoutesLayer"></g>
-
-              <!-- Layer 2: CyRide Time-Point Squares & Red "T" Transfer Diamonds -->
-              <g id="svgStationsLayer"></g>
-
-              <!-- Layer 3: Campus & City Landmark Labels -->
-              <g id="svgLabelsLayer"></g>
-
-              <!-- Layer 4: Live Animated Scheduled & Ghost Buses -->
-              <g id="svgBusesLayer"></g>
-            </svg>
+                <!-- Layer 4: Live Animated Scheduled & Ghost Buses -->
+                <g id="svgBusesLayer"></g>
+              </svg>
 
             <!-- INTERACTIVE GOOGLE MAPS VIEW (Zero-Key Live Ames Embed + Optional JS API Bus Overlay) -->
             <div id="googleMapContainer">
@@ -1689,9 +1998,16 @@
                   <span id="gmapModeStatus" style="color:#15803D; margin-left:6px;">(Interactive Google Map Active)</span>
                 </div>
                 <div class="gmap-key-group">
-                  <input type="password" id="inputGmapsApiKey" class="gmap-key-input" placeholder="Optional: Google Maps JS API Key" />
-                  <button type="button" id="btnLoadGmapsApi" class="gmap-load-btn">Overlay Live Buses on Google Map</button>
+                  <input type="password" id="inputGmapsApiKey" class="gmap-key-input" placeholder="Paste Google Maps JS API Key" />
+                  <button type="button" id="btnLoadGmapsApi" class="gmap-load-btn">Overlay Live Buses</button>
+                  <button type="button" id="btnGmapHelp" class="reset-link" style="background:#FFFFFF;">How to Get Key?</button>
                   <a href="https://www.google.com/maps/dir/Beardshear+Hall,+Ames,+IA/Memorial+Union,+Ames,+IA/Frederiksen+Court,+Ames,+IA/North+Grand+Mall,+Ames,+IA/@42.033,-93.642,14z" target="_blank" rel="noopener" style="font-weight:700; color:#C8102E; text-decoration:underline; margin-left:4px;">Open in Google Maps &nearr;</a>
+                </div>
+                <div id="gmapHelpPanel" style="display:none; width:100%; margin-top:6px; padding-top:8px; border-top:1px solid #E2E4E8; font-size:0.72rem; color:#334155; line-height:1.45;">
+                  <strong>Quick 3-Step Setup to Overlay Animated Buses on Google Maps:</strong><br/>
+                  1. Open <strong>console.cloud.google.com</strong>, create a free project (includes $200/mo free Maps credit), and go to <strong>APIs &amp; Services &rarr; Library</strong>.<br/>
+                  2. Search for and enable <strong>Maps JavaScript API</strong>, then go to <strong>Credentials &rarr; Create Credentials &rarr; API Key</strong>.<br/>
+                  3. Paste that <code>AIza...</code> key into the box above and click <strong>Overlay Live Buses</strong> to replace the static embed with live moving CyRide &amp; Ghost Bus markers.
                 </div>
               </div>
               <!-- Default Zero-Key Interactive Google Maps Embed of ISU Campus & Ames -->
@@ -1738,164 +2054,270 @@
           </div>
         </section>
 
-        <!-- DIESEL VS. BATTERY-ELECTRIC WINTERIZATION & TRIPARTITE CAPITAL FUNDING MODULE -->
-        <section class="chart-card" aria-label="Fleet Capital and Winterization Reliability">
+        <!-- NET-ZERO ELECTRIFICATION COST-BENEFIT ANALYSIS (DIRECTLY AFTER MAP ON LANDING PAGE) -->
+        <section class="chart-card" id="summaryNetZeroSection" aria-label="Net-Zero Transportation Cost-Benefit Analysis">
           <div class="chart-header">
             <div>
-              <h2>Diesel vs. Battery-Electric: Winterization Reliability &amp; Tripartite Capital Funding</h2>
-              <p>Evaluates long-term Ames sub-zero winter durability, depot charging infrastructure, and FTA + local partner cost-sharing</p>
+              <h2>Total Net-Zero Transportation: 12-Year Lifecycle Cost-Benefit Analysis (BEB vs. Diesel)</h2>
+              <p>Why bus electrification outperforms diesel on total lifecycle economics, campus decarbonization, and public health in Ames</p>
             </div>
-            <div class="weather-toggle-group" role="group" aria-label="Ames Weather Condition">
-              <button type="button" class="weather-btn active" data-weather="mild">Standard Weather (35°F–75°F)</button>
-              <button type="button" class="weather-btn winter" data-weather="winter">&#10052; Sub-Zero Iowa Winter (-10°F–15°F)</button>
-            </div>
+            <span class="kpi-tag tag-green" style="font-size:0.74rem; padding:4px 10px;">
+              Aligned with ISU Net-Zero &amp; City of Ames Climate Action Plan
+            </span>
           </div>
 
-          <!-- Side-by-Side 12-Year Lifecycle & Ames Winterization Comparison -->
-          <div class="capex-grid">
-            <!-- Battery-Electric Bus Card -->
-            <div class="tech-card beb">
-              <div class="tech-title-row">
-                <h3>Battery-Electric Bus (40-ft BEB)</h3>
-                <span class="tech-price-badge">$860k – $1.20M / bus</span>
-              </div>
-              <ul class="tech-spec-list">
-                <li><strong>CyRide Cost Reality:</strong> Initial 2 CyRide BEBs cost ~$860k each; current inflation &amp; supply-chain pricing is ~$1.20M per bus.</li>
-                <li><strong>Ames Winterization Penalty:</strong> Sub-zero cabin heating cuts battery range by <strong>25%–35%</strong> unless fitted with an auxiliary diesel-fired Webasto heater; cold-soak reduces regenerative braking.</li>
-                <li><strong>Depot &amp; Grid Upgrade:</strong> Requires indoor heated storage bays &amp; high-power depot chargers (part of CyRide's $14.6M FTA facility expansion) plus 3–5 hr overnight charge windows.</li>
-                <li><strong>12-Yr Lifecycle Tradeoff:</strong> ~45% lower routine brake/drivetrain wear (no transmission/DPF), but requires a mid-life battery pack refurbishment (~Yr 7–8).</li>
-              </ul>
-            </div>
-
-            <!-- Clean Diesel / B100 Card -->
-            <div class="tech-card diesel">
-              <div class="tech-title-row">
-                <h3>Clean Diesel / B100 Biodiesel Bus (40-ft)</h3>
-                <span class="tech-price-badge">$550k – $600k / bus</span>
-              </div>
-              <ul class="tech-spec-list">
-                <li><strong>CyRide Cost Reality:</strong> Roughly half the upfront capital cost of a new electric coach ($550k–$600k), stretching local match dollars nearly 2× further.</li>
-                <li><strong>Ames Winterization Resilience:</strong> Zero range loss in -10°F blizzards; engine waste heat warms cabin naturally, and buses refuel in <strong>8 minutes</strong> for back-to-back 14-hr campus blocks.</li>
-                <li><strong>Cold-Weather Requirements:</strong> Requires indoor heated garage storage or block heaters plus winterized #1 ULSD / anti-gel additives to prevent fuel gelling.</li>
-                <li><strong>12-Yr Lifecycle Tradeoff:</strong> Higher routine engine, turbo, transmission &amp; exhaust aftertreatment (DPF/DEF) maintenance over a 12–15 yr service life, plus diesel price volatility.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Tripartite Funding & Fleet Expansion Cost-Share Calculator -->
-          <div class="funding-box">
-            <div class="funding-header">
-              <h3>If Fleet Ceiling Is Breached: Federal Grant + Tripartite Local Funding Split</h3>
-              <span style="font-size:0.74rem; font-weight:800; color:#9E0B22;" id="capexTriggerBadge">
-                Status: Within 85% Spare Ceiling ($0 New Bus Purchase Needed)
-              </span>
-            </div>
-
-            <div class="funding-controls-row">
-              <div>
-                <div class="control-top">
-                  <label class="control-label" for="sliderBebShare">Fleet Electric Mix (% BEB vs Diesel)</label>
-                  <span class="control-val" id="valBebShare">25% BEB / 75% Diesel</span>
-                </div>
-                <input type="range" class="isu-slider" id="sliderBebShare" min="0" max="100" step="5" value="25" />
-                <div class="control-hint">
-                  <span>Impacts winter range reserve &amp; breakdown rate</span>
-                </div>
-              </div>
-
-              <div>
-                <div class="control-top">
-                  <label class="control-label" for="sliderBebPrice">Current BEB Unit Price ($M)</label>
-                  <span class="control-val" id="valBebPrice">$1.15M</span>
-                </div>
-                <input type="range" class="isu-slider" id="sliderBebPrice" min="0.86" max="1.25" step="0.02" value="1.15" />
-                <div class="control-hint">
-                  <span>CyRide 1st order: $0.86M • Current: ~$1.20M</span>
-                </div>
-              </div>
-
-              <div>
-                <div class="control-top">
-                  <label class="control-label" for="sliderFtaMatch">Federal FTA Grant Match (%)</label>
-                  <span class="control-val" id="valFtaMatch">80% FTA / 20% Local</span>
-                </div>
-                <input type="range" class="isu-slider" id="sliderFtaMatch" min="75" max="85" step="5" value="80" />
-                <div class="control-hint">
-                  <span>FTA Sec. 5339 / Low-No Grant Share</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="partner-cards">
-              <div class="partner-pill">
-                <div class="pt-name">Buses Over Ceiling</div>
-                <div class="pt-amt" id="capBusesNeeded">0 Buses ($0)</div>
-                <div class="pt-sub" id="capBlendedUnit">Blended unit: $721k/bus</div>
-              </div>
-              <div class="partner-pill">
-                <div class="pt-name">Federal FTA Grant</div>
-                <div class="pt-amt" id="capFtaAmt" style="color:#15803D;">$0</div>
-                <div class="pt-sub" id="capFtaPctSub">80% federal capital share</div>
-              </div>
-              <div class="partner-pill">
-                <div class="pt-name">ISU Students (Fees)</div>
-                <div class="pt-amt" id="capStudentAmt" style="color:#C8102E;">$0</div>
-                <div class="pt-sub">~56% of local partner match</div>
-              </div>
-              <div class="partner-pill">
-                <div class="pt-name">City of Ames</div>
-                <div class="pt-amt" id="capCityAmt">$0</div>
-                <div class="pt-sub">~26% of local partner match</div>
-              </div>
-              <div class="partner-pill">
-                <div class="pt-name">Iowa State Univ.</div>
-                <div class="pt-amt" id="capIsuAmt">$0</div>
-                <div class="pt-sub">~18% of local partner match</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- REGISTRAR CLASS BELL TIMES VS. SEAT-MILES SUPPLIED OVERLAY -->
-        <section class="chart-card">
-          <div class="chart-header">
+          <div class="funding-controls-row" style="background:var(--bg-subtle); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
             <div>
-              <h2>Registrar Class-Time Boarding Overlay vs. Seat-Miles Supplied</h2>
-              <p>Distinguishes schedule-driven class bell spikes (:50 / :10 bells) from true bus capacity shortages</p>
+              <div class="control-top">
+                <label class="control-label" for="sliderCbaFleetSize">Fleet Replacement Cohort (Buses)</label>
+                <span class="control-val" id="valCbaFleetSize">15 Buses</span>
+              </div>
+              <input type="range" class="isu-slider" id="sliderCbaFleetSize" min="5" max="40" step="1" value="15" />
+              <div class="control-hint"><span>12-year FTA useful service life</span></div>
             </div>
-            <div class="chart-legend-inline">
-              <span style="color:#64748B;">&#9632; Seat Capacity Supplied</span>
-              <span style="color:#C8102E;">&#9632; Expected Student Demand</span>
-              <span style="background:#F1BE48; color:#1A1A1A; padding:1px 6px; border-radius:3px;">BELL = Class Change Peak</span>
+
+            <div>
+              <div class="control-top">
+                <label class="control-label" for="sliderDieselPrice">Diesel Fuel Price ($/gal)</label>
+                <span class="control-val" id="valDieselPrice">$3.65 / gal</span>
+              </div>
+              <input type="range" class="isu-slider" id="sliderDieselPrice" min="2.75" max="5.25" step="0.10" value="3.65" />
+              <div class="control-hint"><span>vs. $0.11/kWh Ames Municipal off-peak</span></div>
+            </div>
+
+            <div>
+              <div class="control-top">
+                <label class="control-label" for="sliderSocialCarbon">Social Cost of Carbon ($/ton CO₂)</label>
+                <span class="control-val" id="valSocialCarbon">$190 / ton</span>
+              </div>
+              <input type="range" class="isu-slider" id="sliderSocialCarbon" min="50" max="250" step="10" value="190" />
+              <div class="control-hint"><span>EPA 2026 central estimate: $190/ton</span></div>
             </div>
           </div>
 
-          <div class="hourly-bars-grid" id="hourlyBellChart">
-            <!-- 12 Hourly Columns (7 AM to 6 PM) populated by JS -->
-          </div>
-        </section>
-
-        <!-- 5-DOMAIN OPERATIONS & HR DATA TABLE -->
-        <section class="domain-card">
-          <div class="domain-tabs" role="tablist">
-            <button type="button" class="domain-tab active" data-domain="reliability">1. Reliability &amp; Ghost Trips</button>
-            <button type="button" class="domain-tab" data-domain="crowding">2. Crowding &amp; Pass-Ups</button>
-            <button type="button" class="domain-tab" data-domain="staffing">3. HR Staffing &amp; Training</button>
-            <button type="button" class="domain-tab" data-domain="cost">4. Cost &amp; Productivity</button>
-            <button type="button" class="domain-tab" data-domain="fleet">5. Fleet &amp; Curb Space</button>
-          </div>
-
-          <div class="domain-summary-strip" id="domainSummaryStrip">
-            <!-- Populated dynamically per selected tab -->
+          <div class="cba-metrics-row">
+            <div class="cba-kpi">
+              <div class="c-lbl">12-Yr Net Present Benefit</div>
+              <div class="c-val" id="cbaNetBenefit" style="color:#15803D;">+$4.82M</div>
+              <div class="c-sub">After 80% FTA Low-No capital match</div>
+            </div>
+            <div class="cba-kpi">
+              <div class="c-lbl">12-Yr Fuel + Maintenance Savings</div>
+              <div class="c-val" id="cbaOpSavings">$6.15M</div>
+              <div class="c-sub">$0.24/mi electric vs. $0.96/mi diesel</div>
+            </div>
+            <div class="cba-kpi">
+              <div class="c-lbl">Tailpipe CO₂ Eliminated</div>
+              <div class="c-val" id="cbaCo2Tons">16,200 tons</div>
+              <div class="c-sub" id="cbaCarbonValue">Avoided carbon &amp; NOx value: $3.08M</div>
+            </div>
+            <div class="cba-kpi cardinal">
+              <div class="c-lbl">Local Partner Payback Period</div>
+              <div class="c-val" id="cbaPayback">3.8 Years</div>
+              <div class="c-sub">Local incremental capex recouped via op-ex</div>
+            </div>
           </div>
 
           <div class="table-wrap">
             <table class="data-table">
-              <thead id="domainTableHead"></thead>
-              <tbody id="domainTableBody"></tbody>
+              <thead>
+                <tr>
+                  <th>12-Year Lifecycle Cost / Benefit Category</th>
+                  <th class="num">Clean Diesel Fleet</th>
+                  <th class="num">Battery-Electric (BEB)</th>
+                  <th class="num">Net Advantage (BEB vs. Diesel)</th>
+                  <th>Ames &amp; ISU Net-Zero Justification</th>
+                </tr>
+              </thead>
+              <tbody id="cbaTableBody"></tbody>
             </table>
           </div>
         </section>
+        </div><!-- END PAGE 1: SUMMARY & MAP -->
+
+        <!-- ===================================================================
+             PAGES 2–6: DEDICATED VIEWS FOR THE 5 OPERATIONS & HR DOMAINS
+             =================================================================== -->
+        <div class="page-view" id="page-domains">
+          <section class="domain-card">
+            <div class="chart-header">
+              <div>
+                <h2 id="domainPageTitle">1. Reliability &amp; Ghost Trips Analysis</h2>
+                <p id="domainPageSubtitle">Route-level operational diagnostics driven by your left-panel enrollment, class bell, and HR sliders</p>
+              </div>
+              <div class="domain-tabs" role="tablist" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+                <button type="button" class="domain-tab active" data-domain="reliability">1. Reliability &amp; Ghost Trips</button>
+                <button type="button" class="domain-tab" data-domain="crowding">2. Crowding &amp; Pass-Ups</button>
+                <button type="button" class="domain-tab" data-domain="staffing">3. HR Staffing &amp; Training</button>
+                <button type="button" class="domain-tab" data-domain="cost">4. Cost &amp; Productivity</button>
+                <button type="button" class="domain-tab" data-domain="fleet">5. Fleet &amp; Curb Space</button>
+              </div>
+            </div>
+
+            <div class="domain-summary-strip" id="domainSummaryStrip">
+              <!-- Populated dynamically per selected domain -->
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="domainTableHead"></thead>
+                <tbody id="domainTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div><!-- END PAGES 2-6: 5 DOMAINS -->
+
+        <!-- ===================================================================
+             PAGE 7: REGISTRAR CLASS BELL TIMES VS. SEAT-MILES SUPPLIED
+             =================================================================== -->
+        <div class="page-view" id="page-registrar">
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>Registrar Class-Time Boarding Overlay vs. Seat-Miles Supplied</h2>
+                <p>Distinguishes schedule-driven class bell spikes (:50 / :10 bells) from true bus capacity shortages</p>
+              </div>
+              <div class="chart-legend-inline">
+                <span style="color:#64748B;">&#9632; Seat Capacity Supplied</span>
+                <span style="color:#C8102E;">&#9632; Expected Student Demand</span>
+                <span style="background:#F1BE48; color:#1A1A1A; padding:1px 6px; border-radius:3px;">BELL = Class Change Peak</span>
+              </div>
+            </div>
+
+            <div class="hourly-bars-grid" id="hourlyBellChart">
+              <!-- 12 Hourly Columns (7 AM to 6 PM) populated by JS -->
+            </div>
+
+            <div class="domain-summary-strip" style="margin-top:14px; margin-bottom:0;">
+              <div class="mini-stat">
+                <div class="m-lbl">Peak Bell Surge Window</div>
+                <div class="m-val">11:50 AM – 12:10 PM</div>
+              </div>
+              <div class="mini-stat">
+                <div class="m-lbl">MWF Bell Bunching Share</div>
+                <div class="m-val" id="regBunchReadout">68% of sections</div>
+              </div>
+              <div class="mini-stat">
+                <div class="m-lbl">Policy Lever Without New Buses</div>
+                <div class="m-val">Stagger 15% of large lectures</div>
+              </div>
+            </div>
+          </section>
+        </div><!-- END PAGE 7: REGISTRAR -->
+
+        <!-- ===================================================================
+             PAGE 8: WINTERIZATION RELIABILITY & TRIPARTITE CAPITAL FUNDING
+             =================================================================== -->
+        <div class="page-view" id="page-winter">
+          <section class="chart-card" aria-label="Fleet Capital and Winterization Reliability">
+            <div class="chart-header">
+              <div>
+                <h2>Diesel vs. Battery-Electric: Winterization Reliability &amp; Tripartite Capital Funding</h2>
+                <p>Evaluates long-term Ames sub-zero winter durability, depot charging infrastructure, and FTA + local partner cost-sharing</p>
+              </div>
+              <div class="weather-toggle-group" role="group" aria-label="Ames Weather Condition">
+                <button type="button" class="weather-btn active" data-weather="mild">Standard Weather (35°F–75°F)</button>
+                <button type="button" class="weather-btn winter" data-weather="winter">&#10052; Sub-Zero Iowa Winter (-10°F–15°F)</button>
+              </div>
+            </div>
+                <div class="partner-pill">
+                  <div class="pt-name">Iowa State Univ.</div>
+                  <div class="pt-amt" id="capIsuAmt">$0</div>
+                  <div class="pt-sub">~18% of local partner match</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div><!-- END PAGE 8: WINTERIZATION -->
+
+        <!-- ===================================================================
+             PAGE 9: NET-ZERO ELECTRIFICATION COST-BENEFIT ANALYSIS (BEB vs DIESEL)
+             =================================================================== -->
+        <div class="page-view" id="page-netzero">
+          <section class="chart-card" aria-label="Net-Zero Transportation Cost-Benefit Analysis">
+            <div class="chart-header">
+              <div>
+                <h2>Total Net-Zero Transportation: 12-Year Lifecycle Cost-Benefit Analysis (BEB vs. Diesel)</h2>
+                <p>Why bus electrification outperforms diesel on total lifecycle economics, campus decarbonization, and public health in Ames</p>
+              </div>
+              <span class="kpi-tag tag-green" style="font-size:0.74rem; padding:4px 10px;">
+                Aligned with ISU Net-Zero &amp; City of Ames Climate Action Plan
+              </span>
+            </div>
+
+            <!-- Interactive CBA Parameters -->
+            <div class="funding-controls-row" style="background:var(--bg-subtle); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderCbaFleetSize">Fleet Replacement Cohort (Buses)</label>
+                  <span class="control-val" id="valCbaFleetSize">15 Buses</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderCbaFleetSize" min="5" max="40" step="1" value="15" />
+                <div class="control-hint"><span>12-year FTA useful service life</span></div>
+              </div>
+
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderDieselPrice">Diesel Fuel Price ($/gal)</label>
+                  <span class="control-val" id="valDieselPrice">$3.65 / gal</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderDieselPrice" min="2.75" max="5.25" step="0.10" value="3.65" />
+                <div class="control-hint"><span>vs. $0.11/kWh Ames Municipal off-peak</span></div>
+              </div>
+
+              <div>
+                <div class="control-top">
+                  <label class="control-label" for="sliderSocialCarbon">Social Cost of Carbon ($/ton CO₂)</label>
+                  <span class="control-val" id="valSocialCarbon">$190 / ton</span>
+                </div>
+                <input type="range" class="isu-slider" id="sliderSocialCarbon" min="50" max="250" step="10" value="190" />
+                <div class="control-hint"><span>EPA 2026 central estimate: $190/ton</span></div>
+              </div>
+            </div>
+
+            <!-- 4 Headline CBA KPIs -->
+            <div class="cba-metrics-row">
+              <div class="cba-kpi">
+                <div class="c-lbl">12-Yr Net Present Benefit</div>
+                <div class="c-val" id="cbaNetBenefit" style="color:#15803D;">+$4.82M</div>
+                <div class="c-sub">After 80% FTA Low-No capital match</div>
+              </div>
+              <div class="cba-kpi">
+                <div class="c-lbl">12-Yr Fuel + Maintenance Savings</div>
+                <div class="c-val" id="cbaOpSavings">$6.15M</div>
+                <div class="c-sub">$0.24/mi electric vs. $0.96/mi diesel</div>
+              </div>
+              <div class="cba-kpi">
+                <div class="c-lbl">Tailpipe CO₂ Eliminated</div>
+                <div class="c-val" id="cbaCo2Tons">16,200 tons</div>
+                <div class="c-sub" id="cbaCarbonValue">Avoided carbon &amp; NOx value: $3.08M</div>
+              </div>
+              <div class="cba-kpi cardinal">
+                <div class="c-lbl">Local Partner Payback Period</div>
+                <div class="c-val" id="cbaPayback">3.8 Years</div>
+                <div class="c-sub">Local incremental capex recouped via op-ex</div>
+              </div>
+            </div>
+
+            <!-- Detailed 12-Year Cost-Benefit Comparison Table -->
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>12-Year Lifecycle Cost / Benefit Category</th>
+                    <th class="num">Clean Diesel Fleet</th>
+                    <th class="num">Battery-Electric (BEB)</th>
+                    <th class="num">Net Advantage (BEB vs. Diesel)</th>
+                    <th>Ames &amp; ISU Net-Zero Justification</th>
+                  </tr>
+                </thead>
+                <tbody id="cbaTableBody">
+                  <!-- Populated dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div><!-- END PAGE 9: NET-ZERO CBA -->
 
       </div>
     </div>
@@ -2152,9 +2574,13 @@
       bebSharePct: 25,          // % of fleet electric (0..100%)
       bebUnitPriceM: 1.15,      // $0.86M to $1.25M
       ftaMatchPct: 80,          // 75% to 85% FTA grant match
-      simSpeed: 2.4,            // 1.0..3.0x (default 2.4x)
+      cbaFleetSize: 15,         // Cohort size for 12-yr Net-Zero CBA
+      dieselPrice: 3.65,        // $/gal diesel
+      socialCarbon: 190,        // $/metric ton CO2
+      simSpeed: 2.4,            // 2.0..3.0x (default 2.4x)
       isPaused: false,
       selectedRouteId: null,
+      activePage: "summary",
       activeDomain: "reliability",
       metrics: []
     };
@@ -2421,11 +2847,110 @@
       setTxt("tagOvertime", `OT: ${otPct}%`);
       setHtml("subOpenShiftsDetail", `<strong>${traineesCount} in CDL training</strong> • Avg time-to-hire: <strong>${state.cdlWeeks * 7 - 1} days</strong>`);
 
+      // Update Summary Page Secondary Cards & Registrar Readout
+      setTxt("sumCardPayroll", `+$${Math.round(sumAddedPayroll).toLocaleString()}/wk`);
+      setHtml("sumCardAcademicYr", `32-Wk Academic Yr: <strong>+$${Math.round(sumAddedPayroll * 32).toLocaleString()}</strong>`);
+      setTxt("sumCardDrivers", `+${totalNewDrivers} Drivers`);
+      setHtml("sumCardHrs", `Added Paid Hours: <strong>+${Math.round(sumAddedPaidHrsWk).toLocaleString()} hrs/wk</strong>`);
+      const r23 = state.metrics[0];
+      if (r23) {
+        setTxt("sumCardOrangeHw", `${r23.newHeadway.toFixed(1)} min`);
+        setHtml("sumCardOrangeSub", `Baseline: <strong>${r23.baseHeadway.toFixed(1)} min</strong> (${r23.effBaseBuses} &rarr; ${r23.activeBuses} buses)`);
+      }
+      setTxt("sumCardFleet", `${totalActiveFleet} / ${TOTAL_FLEET}`);
+      setHtml("sumCardSpare", `Maintenance Spare Ratio: <strong>${Math.max(0, 100 - fleetPct)}%</strong>`);
+      setTxt("regBunchReadout", `${state.classBunchingPct}% of sections`);
+
       setTxt("mapLiveReadout", `Active Fleet: ${sumBaseBuses} Scheduled + ${sumGhostBuses} Ghost Buses`);
 
       rebuildSimVehicles();
       renderHourlyBellChart(dailyBoardings, totalActiveFleet);
       renderDomainTable();
+      renderNetZeroCba();
+    }
+
+    function renderNetZeroCba() {
+      const n = state.cbaFleetSize;
+      const annualMilesPerBus = 36000;
+      const totalMiles12Yr = n * annualMilesPerBus * 12;
+
+      const ftaFrac = state.ftaMatchPct / 100;
+      const localFrac = 1 - ftaFrac;
+
+      // Upfront Capital (Local Partner Out-of-Pocket after FTA Grant + Depot Charging)
+      const dieselCapexLocal = n * 575000 * localFrac;
+      const bebCapexLocal = (n * state.bebUnitPriceM * 1000000 + n * 85000) * localFrac;
+      const netCapexDelta = bebCapexLocal - dieselCapexLocal;
+
+      // 12-Year Fuel / Electricity Cost (Diesel ~4.6 MPG vs BEB ~2.1 kWh/mi @ $0.11/kWh)
+      const dieselFuel12Yr = (totalMiles12Yr / 4.6) * state.dieselPrice;
+      const bebElec12Yr = totalMiles12Yr * 2.1 * 0.11;
+      const fuelSavings12Yr = dieselFuel12Yr - bebElec12Yr;
+
+      // 12-Year Maintenance & Mid-Life Overhaul (Diesel $0.68/mi vs BEB $0.36/mi + $45k Yr-7 battery pack)
+      const dieselMaint12Yr = totalMiles12Yr * 0.68;
+      const bebMaint12Yr = totalMiles12Yr * 0.36 + n * 45000;
+      const maintSavings12Yr = dieselMaint12Yr - bebMaint12Yr;
+
+      // Emissions & Campus Public Health Benefits (~22.4 lbs CO2/gal diesel -> ~0.0022 metric tons/mi)
+      const co2TonsAvoided = Math.round(totalMiles12Yr * 0.0022);
+      const carbonAndHealthVal = co2TonsAvoided * state.socialCarbon;
+
+      const totalOpSavings = fuelSavings12Yr + maintSavings12Yr;
+      const netTotalBenefit = totalOpSavings + carbonAndHealthVal - netCapexDelta;
+      const annualOpSavings = totalOpSavings / 12;
+      const paybackYrs = Math.max(1.2, netCapexDelta / Math.max(1, annualOpSavings));
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt("valCbaFleetSize", `${n} Buses`);
+      setTxt("valDieselPrice", `$${state.dieselPrice.toFixed(2)} / gal`);
+      setTxt("valSocialCarbon", `$${state.socialCarbon} / ton`);
+
+      setTxt("cbaNetBenefit", `${netTotalBenefit >= 0 ? "+" : "-"}$${(Math.abs(netTotalBenefit) / 1000000).toFixed(2)}M`);
+      setTxt("cbaOpSavings", `$${(totalOpSavings / 1000000).toFixed(2)}M`);
+      setTxt("cbaCo2Tons", `${co2TonsAvoided.toLocaleString()} tons`);
+      setTxt("cbaCarbonValue", `Avoided carbon & NOx value: $${(carbonAndHealthVal / 1000000).toFixed(2)}M`);
+      setTxt("cbaPayback", `${paybackYrs.toFixed(1)} Years`);
+
+      const tbody = document.getElementById("cbaTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = `
+        <tr>
+          <td><strong>Local Partner CapEx</strong> (After ${state.ftaMatchPct}% FTA Grant + Chargers)</td>
+          <td class="num">$${Math.round(dieselCapexLocal).toLocaleString()}</td>
+          <td class="num">$${Math.round(bebCapexLocal).toLocaleString()}</td>
+          <td class="num" style="color:#B91C1C;">-$${Math.round(netCapexDelta).toLocaleString()}</td>
+          <td>FTA Low-No grants absorb ${state.ftaMatchPct}% of higher BEB sticker price</td>
+        </tr>
+        <tr>
+          <td><strong>12-Year Energy / Propulsion Fuel</strong> (${(totalMiles12Yr / 1000000).toFixed(2)}M fleet miles)</td>
+          <td class="num">$${Math.round(dieselFuel12Yr).toLocaleString()}</td>
+          <td class="num">$${Math.round(bebElec12Yr).toLocaleString()}</td>
+          <td class="num" style="color:#15803D;font-weight:700;">+$${Math.round(fuelSavings12Yr).toLocaleString()}</td>
+          <td>Ames Municipal off-peak overnight charging stabilizes energy budgets</td>
+        </tr>
+        <tr>
+          <td><strong>12-Year Preventive Maintenance &amp; Overhauls</strong></td>
+          <td class="num">$${Math.round(dieselMaint12Yr).toLocaleString()}</td>
+          <td class="num">$${Math.round(bebMaint12Yr).toLocaleString()}</td>
+          <td class="num" style="color:#15803D;font-weight:700;">+$${Math.round(maintSavings12Yr).toLocaleString()}</td>
+          <td>Regenerative braking &amp; 70% fewer moving parts offset Yr-7 battery pack</td>
+        </tr>
+        <tr>
+          <td><strong>Avoided CO₂, NOx &amp; Campus Particulate Damages</strong></td>
+          <td class="num">$${Math.round(carbonAndHealthVal).toLocaleString()}</td>
+          <td class="num">$0 (Zero Tailpipe)</td>
+          <td class="num" style="color:#15803D;font-weight:700;">+$${Math.round(carbonAndHealthVal).toLocaleString()}</td>
+          <td>Eliminates diesel exhaust along dense Welch Ave, Friley &amp; Beardshear curbs</td>
+        </tr>
+        <tr class="total-row">
+          <td>Total 12-Year Net-Zero Economic &amp; Social Balance</td>
+          <td class="num">$${Math.round(dieselCapexLocal + dieselFuel12Yr + dieselMaint12Yr + carbonAndHealthVal).toLocaleString()}</td>
+          <td class="num">$${Math.round(bebCapexLocal + bebElec12Yr + bebMaint12Yr).toLocaleString()}</td>
+          <td class="num" style="color:#15803D;">+${(netTotalBenefit / 1000000).toFixed(2)}M Net Gain</td>
+          <td>Net-positive ROI within ${paybackYrs.toFixed(1)} yrs while advancing ISU Carbon Neutrality</td>
+        </tr>
+      `;
     }
 
     /* =========================================================================
@@ -2775,6 +3300,18 @@
       const tbody = document.getElementById("domainTableBody");
       if (!strip || !thead || !tbody) return;
 
+      const domainTitles = {
+        reliability: ["1. Reliability & Ghost Trips", "Tracks scheduled vs. dropped trips by route, on-time performance, and headway bunching gaps"],
+        crowding: ["2. Crowding & Pass-Ups", "Measures full-bus stop pass-ups, peak load vs. seated/standee capacity, and busiest campus stops"],
+        staffing: ["3. HR Staffing & Training", "Forecasts net-new operators, open shifts, student PT/FT mix, and paid CDL training pipelines"],
+        cost: ["4. Cost & Productivity", "Evaluates riders per service hour, cost per rider, paid vs. in-service hours, and weekly payroll delta"],
+        fleet: ["5. Fleet & Curb Space", "Monitors peak bus pull-out against the 88-bus fleet, spare ratio, garage bays, and curb saturation"]
+      };
+      const titleEl = document.getElementById("domainPageTitle");
+      const subEl = document.getElementById("domainPageSubtitle");
+      if (titleEl && domainTitles[state.activeDomain]) titleEl.textContent = domainTitles[state.activeDomain][0];
+      if (subEl && domainTitles[state.activeDomain]) subEl.textContent = domainTitles[state.activeDomain][1];
+
       const mList = state.metrics;
       const d = state.activeDomain;
 
@@ -3000,6 +3537,63 @@
       bindRange("sliderBebShare", "bebSharePct", parseInt);
       bindRange("sliderBebPrice", "bebUnitPriceM", parseFloat);
       bindRange("sliderFtaMatch", "ftaMatchPct", parseInt);
+      bindRange("sliderCbaFleetSize", "cbaFleetSize", parseInt);
+      bindRange("sliderDieselPrice", "dieselPrice", parseFloat);
+      bindRange("sliderSocialCarbon", "socialCarbon", parseInt);
+
+      // Multi-Page Navigation Controller (3-Bar Hamburger Drawer + Top Page Tabs)
+      const domainKeys = ["reliability", "crowding", "staffing", "cost", "fleet"];
+      function navigateToPage(pageKey) {
+        state.activePage = pageKey;
+
+        // Sync active state in hamburger drawer and top tab bar
+        document.querySelectorAll(".drawer-nav-item, .page-tab-link").forEach(el => {
+          el.classList.toggle("active", el.dataset.page === pageKey);
+        });
+
+        // Show selected page view
+        document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+        if (domainKeys.includes(pageKey)) {
+          state.activeDomain = pageKey;
+          const domainView = document.getElementById("page-domains");
+          if (domainView) domainView.classList.add("active");
+          document.querySelectorAll(".domain-tab").forEach(t => {
+            t.classList.toggle("active", t.dataset.domain === pageKey);
+          });
+          renderDomainTable();
+        } else {
+          const targetView = document.getElementById(`page-${pageKey}`);
+          if (targetView) targetView.classList.add("active");
+        }
+
+        // Close drawer if open
+        const drawer = document.getElementById("navDrawer");
+        const backdrop = document.getElementById("drawerBackdrop");
+        if (drawer) drawer.classList.remove("open");
+        if (backdrop) backdrop.classList.remove("open");
+      }
+
+      document.querySelectorAll(".drawer-nav-item, .page-tab-link").forEach(btn => {
+        btn.addEventListener("click", () => navigateToPage(btn.dataset.page));
+      });
+
+      const openDrawerBtn = document.getElementById("btnOpenDrawer");
+      const closeDrawerBtn = document.getElementById("btnCloseDrawer");
+      const backdropEl = document.getElementById("drawerBackdrop");
+      const drawerEl = document.getElementById("navDrawer");
+
+      if (openDrawerBtn && drawerEl && backdropEl) {
+        openDrawerBtn.addEventListener("click", () => {
+          drawerEl.classList.add("open");
+          backdropEl.classList.add("open");
+        });
+      }
+      const closeDrawer = () => {
+        if (drawerEl) drawerEl.classList.remove("open");
+        if (backdropEl) backdropEl.classList.remove("open");
+      };
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
+      if (backdropEl) backdropEl.addEventListener("click", closeDrawer);
 
       // Ames Weather Toggle (Standard vs. Sub-Zero Iowa Winter)
       document.querySelectorAll(".weather-btn").forEach(btn => {
@@ -3026,10 +3620,7 @@
       // 5-Domain Analytics Tabs
       document.querySelectorAll(".domain-tab").forEach(tab => {
         tab.addEventListener("click", () => {
-          document.querySelectorAll(".domain-tab").forEach(t => t.classList.remove("active"));
-          tab.classList.add("active");
-          state.activeDomain = tab.dataset.domain;
-          renderDomainTable();
+          navigateToPage(tab.dataset.domain);
         });
       });
 
@@ -3096,6 +3687,14 @@
         loadGmapsBtn.addEventListener("click", () => {
           const keyInput = document.getElementById("inputGmapsApiKey");
           initGoogleMapsJsApi(keyInput ? keyInput.value.trim() : "");
+        });
+      }
+
+      const gmapHelpBtn = document.getElementById("btnGmapHelp");
+      const gmapHelpPanel = document.getElementById("gmapHelpPanel");
+      if (gmapHelpBtn && gmapHelpPanel) {
+        gmapHelpBtn.addEventListener("click", () => {
+          gmapHelpPanel.style.display = gmapHelpPanel.style.display === "none" ? "block" : "none";
         });
       }
     }
