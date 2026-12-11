@@ -655,8 +655,8 @@
     .wmata-frame {
       position: relative;
       width: 100%;
-      background: var(--bg-map);
-      border: 2px solid #D0D4DC;
+      background: #DFDFDF;
+      border: 2px solid #C4C8D0;
       border-radius: var(--radius-md);
       overflow: hidden;
     }
@@ -665,31 +665,47 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: 490px;
+      max-height: 580px;
     }
 
     .station-label {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 10.5px;
-      font-weight: 700;
+      font-size: 9.2px;
+      font-weight: 800;
       fill: #1A1A1A;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.88);
+      stroke-width: 2.5px;
+      stroke-linejoin: round;
       pointer-events: none;
     }
 
     .station-sub {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 8.5px;
-      font-weight: 600;
-      fill: #4A4F55;
+      font-size: 7.5px;
+      font-weight: 700;
+      fill: #475569;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 2px;
       pointer-events: none;
     }
 
     .water-label {
       font-family: Georgia, serif;
       font-style: italic;
-      font-size: 10px;
-      fill: #1D6E96;
+      font-size: 9px;
+      fill: #1E6B94;
       font-weight: 700;
+      pointer-events: none;
+    }
+
+    .street-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 7px;
+      font-weight: 700;
+      fill: #64748B;
+      letter-spacing: 0.04em;
       pointer-events: none;
     }
 
@@ -718,6 +734,103 @@
       align-items: center;
       gap: 5px;
       font-weight: 600;
+    }
+
+    /* Map View Switcher & Google Maps Container */
+    .map-mode-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .map-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .map-mode-btn.active {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+    }
+
+    #googleMapContainer {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: #E5E3DF;
+      display: none;
+    }
+
+    #googleMapEmbed {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    #googleMapCanvas {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .gmap-overlay-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.74rem;
+    }
+
+    .gmap-key-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gmap-key-input {
+      border: 1px solid var(--border-med);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.73rem;
+      width: 210px;
+      color: var(--text-primary);
+    }
+
+    .gmap-load-btn {
+      background: var(--isu-cardinal);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gmap-load-btn:hover {
+      background: var(--isu-cardinal-dark);
     }
 
     /* Registrar Class-Time Surge & Seat-Miles Utilization Chart */
@@ -1170,8 +1283,8 @@
 
     <div class="sim-speed-control">
       <span class="live-dot" id="liveDot"></span>
-      <label for="sliderSimSpeed">GTFS-rt Live Sim Speed (2×–3×):</label>
-      <input type="range" id="sliderSimSpeed" min="1.0" max="3.0" step="0.1" value="2.4" />
+      <label for="sliderSimSpeed">GTFS-rt Live Sim Speed (2.0×–3.0×):</label>
+      <input type="range" id="sliderSimSpeed" min="2.0" max="3.0" step="0.1" value="2.4" />
       <span class="speed-readout" id="valSimSpeed">2.4×</span>
       <button type="button" class="pause-btn" id="btnToggleSim">Pause</button>
     </div>
@@ -1411,65 +1524,204 @@
         <section class="map-card">
           <div class="map-topbar">
             <div>
-              <h2>CyRide Schematic System Map — Ames &amp; Iowa State Campus</h2>
-              <p>Click any corridor pill to isolate route • Solid dots = Scheduled buses • Pulsing gold/red rings = Injected Ghost Buses</p>
+              <h2>CyRide 1:1 Ames Street-Grid &amp; Google Maps Live View</h2>
+              <p>Switch between the official CyRide schematic diagram and real-time Ames Google Maps • Click any route pill to isolate</p>
             </div>
-            <div class="route-pills" id="routeFilterPills">
-              <!-- Populated by JS -->
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <div class="map-mode-switch" role="group" aria-label="Map View Mode">
+                <button type="button" class="map-mode-btn active" data-mapmode="schematic">CyRide Schematic</button>
+                <button type="button" class="map-mode-btn" data-mapmode="google">Google Maps (Ames, IA)</button>
+              </div>
+              <div class="route-pills" id="routeFilterPills">
+                <!-- Populated by JS -->
+              </div>
             </div>
           </div>
 
           <div class="wmata-frame">
-            <svg id="wmataSvg" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WMATA-style schematic transit map of CyRide routes in Ames, Iowa">
-              <!-- Background -->
-              <rect width="960" height="520" fill="#EFEFEF" />
+            <svg id="wmataSvg" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1 to 1 hyper-realistic CyRide system map of Ames, Iowa">
+              <!-- Base Urban Land Mass (Official CyRide Map Gray) -->
+              <rect width="1040" height="620" fill="#DDDDDF" />
 
-              <!-- Campus & Park Green Zones (WMATA Parkland Style) -->
-              <polygon points="365,195 535,195 555,295 515,355 375,355 355,280" fill="#B8D89C" opacity="0.72" />
-              <polygon points="620,45 770,45 770,135 650,135" fill="#B8D89C" opacity="0.55" />
-              <polygon points="415,430 565,430 565,500 415,500" fill="#B8D89C" opacity="0.55" />
+              <!-- Parks, Golf Courses & Campus Green Space -->
+              <g id="svgParksLayer">
+                <!-- ISU Central Campus Lawn -->
+                <polygon points="345,252 465,252 465,332 345,332" fill="#B7D99C" />
+                <!-- Brookside Park -->
+                <polygon points="478,242 528,242 528,312 478,312" fill="#B7D99C" />
+                <!-- Veenker Memorial Golf Course & Stuart Smith Park -->
+                <polygon points="295,125 405,125 405,212 295,212" fill="#B7D99C" opacity="0.82" />
+                <!-- Moore Memorial Park -->
+                <polygon points="265,65 340,65 340,120 265,120" fill="#B7D99C" opacity="0.75" />
+                <!-- Ada Hayden Heritage Park (North) -->
+                <polygon points="565,10 645,10 645,62 565,62" fill="#B7D99C" opacity="0.8" />
+                <!-- Homewood Golf Course & River Valley Park -->
+                <polygon points="665,130 745,130 745,235 665,235" fill="#B7D99C" opacity="0.82" />
+                <!-- Coldwater Golf Links -->
+                <polygon points="585,415 660,415 660,470 585,470" fill="#B7D99C" opacity="0.8" />
+                <!-- Arboretum / Reiman Gardens -->
+                <polygon points="380,415 445,415 445,455 380,455" fill="#B7D99C" opacity="0.85" />
+                <!-- Emma McCarthy Lee Park (West Ames) -->
+                <polygon points="155,235 255,235 255,282 155,282" fill="#B7D99C" opacity="0.82" />
+              </g>
 
-              <!-- Stylized Waterways: Ioway Creek & Lake LaVerne (WMATA Potomac/Anacostia Style) -->
-              <path d="M 555,0 L 555,140 L 635,220 L 635,385 L 705,455 L 705,520" fill="none" stroke="#79C2E6" stroke-width="22" stroke-linejoin="round" />
-              <ellipse cx="412" cy="332" rx="22" ry="9" fill="#79C2E6" />
-              <text x="646" y="295" class="water-label" transform="rotate(90 646,295)">Ioway Creek</text>
-              <text x="386" y="348" class="water-label" style="font-size:8.5px;">Lake LaVerne</text>
+              <!-- Waterways: South Skunk River, Ioway Creek & Lake LaVerne -->
+              <g id="svgWaterLayer">
+                <!-- South Skunk River (East) -->
+                <path d="M 635,0 Q 655,75 685,125 T 735,245 T 795,385 T 825,520 L 835,620" fill="none" stroke="#85C7E8" stroke-width="11" stroke-linecap="round" />
+                <!-- Ioway Creek (Central-West to South-East) -->
+                <path d="M 275,205 Q 320,235 470,248 T 535,345 T 615,410 T 765,455 L 805,470" fill="none" stroke="#85C7E8" stroke-width="8" stroke-linecap="round" />
+                <!-- Lake LaVerne -->
+                <ellipse cx="388" cy="322" rx="18" ry="6.5" fill="#85C7E8" />
+                <text x="698" y="185" class="water-label" transform="rotate(68 698,185)">South Skunk River</text>
+                <text x="538" y="340" class="water-label" transform="rotate(42 538,340)">Ioway Creek</text>
+              </g>
 
-              <!-- City Boundary / Hwy 30 & I-35 Subtle Reference Lines -->
-              <line x1="20" y1="422" x2="940" y2="422" stroke="#D2D6DC" stroke-width="4" stroke-dasharray="6,4" />
-              <text x="845" y="415" class="station-sub">US HWY 30</text>
-              <line x1="835" y1="15" x2="835" y2="505" stroke="#D2D6DC" stroke-width="4" stroke-dasharray="6,4" />
-              <text x="842" y="32" class="station-sub">I-35</text>
+              <!-- Ames Municipal Airport Runways (Bottom Center-East) -->
+              <g id="svgAirportLayer" opacity="0.85">
+                <polygon points="535,515 660,515 650,605 525,605" fill="#CFCFD2" stroke="#B4B6BC" stroke-width="1" />
+                <line x1="552" y1="595" x2="615" y2="522" stroke="#787B82" stroke-width="6" />
+                <line x1="560" y1="538" x2="642" y2="582" stroke="#787B82" stroke-width="5" />
+                <text x="615" y="512" class="station-sub">Ames Municipal Airport</text>
+              </g>
 
-              <!-- Layer 1: Thick Colored Route Corridors (45° / 90° WMATA Geometry) -->
+              <!-- 1:1 Ames Arterial & Collector Street Grid -->
+              <g id="svgStreetsLayer" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <!-- Major Highways: US-30 & I-35 -->
+                <path d="M 15,468 L 410,468 Q 520,468 615,495 L 1030,495" stroke="#F8FAFC" stroke-width="7.5" />
+                <path d="M 885,10 L 885,610" stroke="#F8FAFC" stroke-width="7.5" />
+
+                <!-- East-West Arterials: Ontario St, 24th St, 13th St, Lincoln Way, Mortensen Rd -->
+                <line x1="25" y1="218" x2="310" y2="218" stroke-width="4.5" /> <!-- Ontario St -->
+                <line x1="395" y1="138" x2="670" y2="138" stroke-width="4.5" /> <!-- 24th St -->
+                <line x1="310" y1="228" x2="885" y2="228" stroke-width="5" />   <!-- 13th St -->
+                <line x1="25" y1="332" x2="1025" y2="332" stroke-width="6" />  <!-- Lincoln Way -->
+                <line x1="125" y1="418" x2="315" y2="418" stroke-width="4.5" /><!-- Mortensen Rd -->
+                <line x1="535" y1="362" x2="735" y2="362" stroke-width="4" />  <!-- SE 5th / S 4th St -->
+                <line x1="535" y1="405" x2="735" y2="405" stroke-width="4" />  <!-- S 16th St -->
+                <line x1="410" y1="42" x2="625" y2="42" stroke-width="4" />    <!-- Bloomington Rd -->
+
+                <!-- North-South Arterials: Dotson, State, Welch, Sheldon, University, Stange, Duff, Grand -->
+                <line x1="125" y1="218" x2="125" y2="418" stroke-width="4" />  <!-- Dotson / Tripp -->
+                <line x1="265" y1="218" x2="265" y2="418" stroke-width="4" />  <!-- State Ave -->
+                <line x1="342" y1="228" x2="342" y2="418" stroke-width="4" />  <!-- Sheldon / Hayward -->
+                <line x1="365" y1="332" x2="365" y2="428" stroke-width="4" />  <!-- Welch Ave -->
+                <line x1="408" y1="42" x2="408" y2="252" stroke-width="4.5" /> <!-- Stange Rd -->
+                <line x1="472" y1="228" x2="472" y2="472" stroke-width="5.5" /><!-- University Blvd -->
+                <line x1="565" y1="228" x2="565" y2="332" stroke-width="4" />  <!-- Kellogg / Clark -->
+                <line x1="615" y1="42" x2="615" y2="332" stroke-width="5" />   <!-- Grand Ave -->
+                <line x1="678" y1="138" x2="678" y2="595" stroke-width="5.5" /><!-- Duff Ave / S Duff -->
+                <line x1="455" y1="468" x2="455" y2="595" stroke-width="4.5" /><!-- S Dakota / Research Pkwy -->
+                <line x1="945" y1="228" x2="945" y2="495" stroke-width="4" />  <!-- Dayton Ave (EASE) -->
+
+                <!-- Fine Residential & Campus Grid Blocks -->
+                <g stroke-width="2" opacity="0.82">
+                  <line x1="45" y1="255" x2="265" y2="255" />
+                  <line x1="45" y1="292" x2="265" y2="292" />
+                  <line x1="78" y1="218" x2="78" y2="418" />
+                  <line x1="175" y1="218" x2="175" y2="418" />
+                  <line x1="220" y1="218" x2="220" y2="418" />
+                  <line x1="345" y1="288" x2="472" y2="288" />
+                  <line x1="408" y1="182" x2="678" y2="182" />
+                  <line x1="408" y1="92" x2="615" y2="92" />
+                  <line x1="465" y1="42" x2="465" y2="138" />
+                  <line x1="518" y1="42" x2="518" y2="332" />
+                  <line x1="565" y1="138" x2="565" y2="228" />
+                  <line x1="648" y1="138" x2="648" y2="332" />
+                  <line x1="885" y1="280" x2="1015" y2="280" />
+                  <line x1="885" y1="382" x2="1015" y2="382" />
+                </g>
+              </g>
+
+              <!-- Union Pacific Railroad Tracks (Authentic Cross-Hatch Rail Lines) -->
+              <g id="svgRailLayer">
+                <!-- Main East-West UP Line through Downtown & North of Campus -->
+                <path d="M 10,185 L 355,222 L 515,262 L 625,305 L 1030,275" fill="none" stroke="#4B5563" stroke-width="2.2" />
+                <path d="M 10,185 L 355,222 L 515,262 L 625,305 L 1030,275" fill="none" stroke="#4B5563" stroke-width="6" stroke-dasharray="1.5,6" />
+                <!-- North-South UP Spine -->
+                <path d="M 412,5 L 495,180 L 585,292 L 585,615" fill="none" stroke="#4B5563" stroke-width="2" />
+                <path d="M 412,5 L 495,180 L 585,292 L 585,615" fill="none" stroke="#4B5563" stroke-width="5.5" stroke-dasharray="1.5,6" />
+              </g>
+
+              <!-- Street & Highway Labels -->
+              <g id="svgStreetLabels">
+                <text x="155" y="328" class="street-label">LINCOLN WAY</text>
+                <text x="745" y="328" class="street-label">E LINCOLN WAY</text>
+                <text x="480" y="224" class="street-label">13TH ST</text>
+                <text x="478" y="134" class="street-label">24TH ST</text>
+                <text x="175" y="414" class="street-label">MORTENSEN RD</text>
+                <text x="476" y="405" class="street-label" transform="rotate(90 476,405)">UNIVERSITY BLVD</text>
+                <text x="683" y="265" class="street-label" transform="rotate(90 683,265)">DUFF AVE</text>
+                <text x="620" y="195" class="street-label" transform="rotate(90 620,195)">GRAND AVE</text>
+                <text x="413" y="120" class="street-label" transform="rotate(90 413,120)">STANGE RD</text>
+                <text x="275" y="464" class="street-label">US HWY 30</text>
+                <text x="892" y="120" class="street-label" transform="rotate(90 892,120)">I-35</text>
+              </g>
+
+              <!-- Compass Rose (Top Left, Official CyRide Multi-Color Diamond Style) -->
+              <g transform="translate(245, 72) scale(0.85)">
+                <polygon points="0,-24 8,-8 0,-12 -8,-8" fill="#D9232E" />
+                <polygon points="24,0 8,8 12,0 8,-8" fill="#F37021" />
+                <polygon points="0,24 8,8 0,12 -8,8" fill="#009E49" />
+                <polygon points="-24,0 -8,8 -12,0 -8,-8" fill="#0076BD" />
+                <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" />
+                <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="900" fill="#1E293B">N</text>
+              </g>
+
+              <!-- Layer 1: 1:1 CyRide Street-Following Route Polylines -->
               <g id="svgRoutesLayer"></g>
 
-              <!-- Layer 2: WMATA Station Circles & Double-Ring Transfer Hubs -->
+              <!-- Layer 2: CyRide Time-Point Squares & Red "T" Transfer Diamonds -->
               <g id="svgStationsLayer"></g>
 
-              <!-- Layer 3: Station & Campus Landmark Labels -->
+              <!-- Layer 3: Campus & City Landmark Labels -->
               <g id="svgLabelsLayer"></g>
 
               <!-- Layer 4: Live Animated Scheduled & Ghost Buses -->
               <g id="svgBusesLayer"></g>
             </svg>
 
+            <!-- INTERACTIVE GOOGLE MAPS VIEW (Zero-Key Live Ames Embed + Optional JS API Bus Overlay) -->
+            <div id="googleMapContainer">
+              <div class="gmap-overlay-bar">
+                <div style="font-weight:700; color:#1A1A1A;">
+                  <span>&#128205; Ames, IA &amp; Iowa State University Transit Network</span>
+                  <span id="gmapModeStatus" style="color:#15803D; margin-left:6px;">(Interactive Google Map Active)</span>
+                </div>
+                <div class="gmap-key-group">
+                  <input type="password" id="inputGmapsApiKey" class="gmap-key-input" placeholder="Optional: Google Maps JS API Key" />
+                  <button type="button" id="btnLoadGmapsApi" class="gmap-load-btn">Overlay Live Buses on Google Map</button>
+                  <a href="https://www.google.com/maps/dir/Beardshear+Hall,+Ames,+IA/Memorial+Union,+Ames,+IA/Frederiksen+Court,+Ames,+IA/North+Grand+Mall,+Ames,+IA/@42.033,-93.642,14z" target="_blank" rel="noopener" style="font-weight:700; color:#C8102E; text-decoration:underline; margin-left:4px;">Open in Google Maps &nearr;</a>
+                </div>
+              </div>
+              <!-- Default Zero-Key Interactive Google Maps Embed of ISU Campus & Ames -->
+              <iframe
+                id="googleMapEmbed"
+                title="Google Maps - Iowa State University and Ames, IA"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=Iowa%20State%20University%20Memorial%20Union%20Ames%20IA&t=m&z=14&output=embed">
+              </iframe>
+              <!-- Full Google Maps JS API Canvas (activated when API key is provided) -->
+              <div id="googleMapCanvas"></div>
+            </div>
+
             <div class="map-legend-bar">
               <div class="legend-symbols">
                 <span class="sym-item">
-                  <svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"/><circle cx="8" cy="8" r="2.5" fill="#1A1A1A"/></svg>
-                  Major Transfer Hub
+                  <svg width="16" height="16"><polygon points="8,1 15,8 8,15 1,8" fill="#D9232E" stroke="#FFFFFF" stroke-width="1.5"/><text x="8" y="11" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">T</text></svg>
+                  CyRide "T" Transfer Hub
                 </span>
                 <span class="sym-item">
-                  <svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.2"/></svg>
-                  Corridor Stop
+                  <svg width="14" height="14"><rect x="3" y="3" width="8" height="8" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/></svg>
+                  Time Point Stop
                 </span>
                 <span class="sym-item">
                   <svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#C8102E" stroke="#FFFFFF" stroke-width="2"/></svg>
                   Scheduled Bus
                 </span>
                 <span class="sym-item">
-                  <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#F1BE48" fill-opacity="0.35" stroke="#1A1A1A" stroke-width="2" stroke-dasharray="3,2"/><circle cx="9" cy="9" r="3.5" fill="#C8102E"/></svg>
+                  <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#F1BE48" fill-opacity="0.4" stroke="#1A1A1A" stroke-width="2" stroke-dasharray="3,2"/><circle cx="9" cy="9" r="3.5" fill="#C8102E"/></svg>
                   Injected Ghost Bus (+Labor)
                 </span>
               </div>
@@ -1480,8 +1732,8 @@
 
             <!-- EXPLICIT MAP DISCLAIMER -->
             <div class="map-disclaimer-bar">
-              <span>&#9888; Disclaimer: Schematic map is not to scale and is for illustrative purposes only, not 1 to 1.</span>
-              <span>Corridors stylized after WMATA transit diagram conventions</span>
+              <span>&#9888; Disclaimer: Map is aligned to the Ames street grid for illustrative purposes only; not 1 to 1.</span>
+              <span>Stylized after the official CyRide System Map (Ames Transit Agency)</span>
             </div>
           </div>
         </section>
@@ -1651,7 +1903,7 @@
 
   <script>
     /* =========================================================================
-       1. CYRIDE CORRIDORS & WMATA-STYLE 45° / 90° SCHEMATIC GEOMETRY
+       1. CYRIDE CORRIDORS & 1:1 AMES STREET-GRID GEOMETRY
        ========================================================================= */
     const TOTAL_FLEET = 88;
     const BASE_ENROLLMENT = 30000;
@@ -1670,10 +1922,17 @@
         busiestStop: "Beardshear Hall / Central Campus",
         curbBays: "3 bays (100% saturated at :50 bells)",
         speed: 0.0014,
-        // Closed WMATA-style rounded octagonal loop around Central Campus
+        // 1:1 Loop: Iowa State Center -> University Blvd -> Lincoln Way -> Welch/Union -> Osborn -> Wallace -> University
         coords: [
-          [420, 390], [390, 360], [390, 235], [420, 205],
-          [505, 205], [535, 235], [535, 360], [505, 390], [420, 390]
+          [472, 412], [472, 332], [365, 332], [352, 315],
+          [352, 260], [458, 260], [458, 315], [472, 332], [472, 412]
+        ],
+        gpsCoords: [
+          { lat: 42.0145, lng: -93.6358 }, { lat: 42.0226, lng: -93.6358 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0252, lng: -93.6485 },
+          { lat: 42.0283, lng: -93.6485 }, { lat: 42.0283, lng: -93.6408 },
+          { lat: 42.0252, lng: -93.6408 }, { lat: 42.0226, lng: -93.6358 },
+          { lat: 42.0145, lng: -93.6358 }
         ]
       },
       {
@@ -1689,17 +1948,32 @@
         busiestStop: "Memorial Union (Lincoln Way)",
         curbBays: "2 bays (92% peak occupancy)",
         speed: 0.00095,
+        // 1:1 Path: Mortensen/Dotson -> Lincoln Way -> Downtown Kellogg -> 13th St -> Grand Ave -> North Grand Mall
         coords: [
-          [75, 305], [270, 305], [375, 305], [460, 305],
-          [495, 270], [495, 135], [545, 85], [610, 85],
-          [545, 85], [495, 135], [495, 270], [460, 305],
-          [375, 305], [270, 305], [75, 305]
+          [175, 418], [125, 418], [125, 332], [365, 332],
+          [472, 332], [565, 332], [565, 305], [615, 305],
+          [678, 305], [678, 138], [615, 92], [585, 92],
+          [615, 92], [678, 138], [678, 305], [615, 305],
+          [565, 305], [565, 332], [472, 332], [365, 332],
+          [125, 332], [125, 418], [175, 418]
+        ],
+        gpsCoords: [
+          { lat: 42.0148, lng: -93.6720 }, { lat: 42.0148, lng: -93.6815 },
+          { lat: 42.0226, lng: -93.6815 }, { lat: 42.0226, lng: -93.6465 },
+          { lat: 42.0226, lng: -93.6358 }, { lat: 42.0226, lng: -93.6155 },
+          { lat: 42.0265, lng: -93.6155 }, { lat: 42.0265, lng: -93.6215 },
+          { lat: 42.0350, lng: -93.6215 }, { lat: 42.0492, lng: -93.6215 },
+          { lat: 42.0350, lng: -93.6215 }, { lat: 42.0265, lng: -93.6215 },
+          { lat: 42.0265, lng: -93.6155 }, { lat: 42.0226, lng: -93.6155 },
+          { lat: 42.0226, lng: -93.6358 }, { lat: 42.0226, lng: -93.6465 },
+          { lat: 42.0226, lng: -93.6815 }, { lat: 42.0148, lng: -93.6815 },
+          { lat: 42.0148, lng: -93.6720 }
         ]
       },
       {
         id: "2",
         code: "#2 Green",
-        name: "Mortensen / West Ames — Downtown Ames",
+        name: "West Ames Ontario — Campus — North Grand",
         color: "#009E49",
         cycleMin: 60,
         baseBuses: 9,
@@ -1709,10 +1983,26 @@
         busiestStop: "Campustown (Welch & Lincoln)",
         curbBays: "2 bays (84% peak occupancy)",
         speed: 0.0009,
+        // 1:1 Path: West Ontario St -> State Ave -> Lincoln Way -> Downtown Clark -> 13th -> 24th -> North Grand Mall
         coords: [
-          [110, 375], [250, 375], [320, 317], [460, 317],
-          [685, 317], [860, 317],
-          [685, 317], [460, 317], [320, 317], [250, 375], [110, 375]
+          [35, 218], [265, 218], [265, 332], [365, 332],
+          [472, 332], [535, 332], [535, 290], [615, 290],
+          [615, 228], [565, 228], [565, 182], [615, 182],
+          [615, 92], [595, 92],
+          [615, 92], [615, 182], [565, 182], [565, 228],
+          [615, 228], [615, 290], [535, 290], [535, 332],
+          [472, 332], [365, 332], [265, 332], [265, 218], [35, 218]
+        ],
+        gpsCoords: [
+          { lat: 42.0345, lng: -93.6940 }, { lat: 42.0345, lng: -93.6640 },
+          { lat: 42.0226, lng: -93.6640 }, { lat: 42.0226, lng: -93.6465 },
+          { lat: 42.0226, lng: -93.6358 }, { lat: 42.0226, lng: -93.6185 },
+          { lat: 42.0350, lng: -93.6185 }, { lat: 42.0350, lng: -93.6215 },
+          { lat: 42.0492, lng: -93.6215 }, { lat: 42.0350, lng: -93.6215 },
+          { lat: 42.0350, lng: -93.6185 }, { lat: 42.0226, lng: -93.6185 },
+          { lat: 42.0226, lng: -93.6358 }, { lat: 42.0226, lng: -93.6465 },
+          { lat: 42.0226, lng: -93.6640 }, { lat: 42.0345, lng: -93.6640 },
+          { lat: 42.0345, lng: -93.6940 }
         ]
       },
       {
@@ -1728,16 +2018,27 @@
         busiestStop: "Iowa State Center / S. Duff",
         curbBays: "2 bays (78% peak occupancy)",
         speed: 0.0010,
+        // 1:1 Path: S Duff Target/Walmart -> S 5th/S 16th -> University Blvd -> Lincoln Way -> Central Campus
         coords: [
-          [685, 485], [685, 375], [630, 329], [460, 329],
-          [402, 270], [402, 235],
-          [402, 270], [460, 329], [630, 329], [685, 375], [685, 485]
+          [720, 385], [678, 385], [678, 362], [565, 362],
+          [515, 405], [472, 405], [472, 332], [365, 332],
+          [365, 275],
+          [365, 332], [472, 332], [472, 405], [515, 405],
+          [565, 362], [678, 362], [678, 385], [720, 385]
+        ],
+        gpsCoords: [
+          { lat: 41.9985, lng: -93.6100 }, { lat: 42.0125, lng: -93.6100 },
+          { lat: 42.0125, lng: -93.6358 }, { lat: 42.0226, lng: -93.6358 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0268, lng: -93.6465 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0226, lng: -93.6358 },
+          { lat: 42.0125, lng: -93.6358 }, { lat: 42.0125, lng: -93.6100 },
+          { lat: 41.9985, lng: -93.6100 }
         ]
       },
       {
         id: "6",
         code: "#6 Brown",
-        name: "Research Park / Towers — N. Grand Mall",
+        name: "Northridge / Towers — Research Park",
         color: "#8C5828",
         cycleMin: 60,
         baseBuses: 8,
@@ -1747,18 +2048,29 @@
         busiestStop: "Frederiksen Court Hub",
         curbBays: "2 bays (88% peak occupancy)",
         speed: 0.00092,
+        // 1:1 Path: Bloomington Rd -> Stange Rd -> Frederiksen -> Central Campus -> Welch -> Towers -> Research Park
         coords: [
-          [460, 485], [355, 380], [355, 290], [402, 243],
-          [482, 163], [482, 125], [535, 73], [610, 73],
-          [535, 73], [482, 125], [482, 163], [402, 243],
-          [355, 290], [355, 380], [460, 485]
+          [595, 42], [408, 42], [408, 228], [352, 260],
+          [352, 332], [365, 332], [365, 428], [415, 468],
+          [455, 468], [455, 565],
+          [455, 468], [415, 468], [365, 428], [365, 332],
+          [352, 332], [352, 260], [408, 228], [408, 42], [595, 42]
+        ],
+        gpsCoords: [
+          { lat: 42.0545, lng: -93.6250 }, { lat: 42.0545, lng: -93.6450 },
+          { lat: 42.0345, lng: -93.6450 }, { lat: 42.0283, lng: -93.6485 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0135, lng: -93.6495 },
+          { lat: 42.0010, lng: -93.6358 }, { lat: 42.0135, lng: -93.6495 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0283, lng: -93.6485 },
+          { lat: 42.0345, lng: -93.6450 }, { lat: 42.0545, lng: -93.6450 },
+          { lat: 42.0545, lng: -93.6250 }
         ]
       },
       {
         id: "25",
         code: "#25 Gold",
         name: "Schilletter / Univ. Village — Campus",
-        color: "#F1BE48",
+        color: "#EAB308",
         cycleMin: 35,
         baseBuses: 5,
         dailyHours: 12.0,
@@ -1767,32 +2079,42 @@
         busiestStop: "Schilletter / SUV Terminal",
         curbBays: "1 pull-off bay (91% peak)",
         speed: 0.00125,
+        // 1:1 Path: Schilletter Village -> Univ Village -> Stange Rd -> Osborn Dr -> Union Dr -> Welch Ave
         coords: [
-          [370, 58], [440, 128], [470, 158], [470, 215],
-          [460, 293],
-          [470, 215], [470, 158], [440, 128], [370, 58]
+          [432, 138], [408, 138], [408, 255], [352, 255],
+          [352, 325], [375, 332], [375, 405],
+          [375, 332], [352, 325], [352, 255], [408, 255],
+          [408, 138], [432, 138]
+        ],
+        gpsCoords: [
+          { lat: 42.0445, lng: -93.6510 }, { lat: 42.0445, lng: -93.6450 },
+          { lat: 42.0283, lng: -93.6450 }, { lat: 42.0283, lng: -93.6485 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0160, lng: -93.6480 },
+          { lat: 42.0226, lng: -93.6465 }, { lat: 42.0283, lng: -93.6485 },
+          { lat: 42.0283, lng: -93.6450 }, { lat: 42.0445, lng: -93.6450 },
+          { lat: 42.0445, lng: -93.6510 }
         ]
       }
     ];
 
-    // WMATA-style stations & double-ring transfer hubs
+    // Official CyRide Time Points & Red "T" Transfer Hubs (Aligned to 1:1 Street Grid)
     const STATIONS = [
-      { x: 402, y: 235, name: "Beardshear Hall", sub: "Central Campus", hub: true, lx: -112, ly: -8 },
-      { x: 460, y: 315, name: "Memorial Union", sub: "Campustown Transfer", hub: true, lx: -45, ly: 32 },
-      { x: 375, y: 305, name: "Friley / Welch Ave", sub: "", hub: false, lx: -102, ly: -12 },
-      { x: 535, y: 255, name: "Lied Rec / CyRide HQ", sub: "N. Univ Blvd", hub: false, lx: 14, ly: 4 },
-      { x: 460, y: 390, name: "Iowa State Center", sub: "Commuter Lot", hub: true, lx: 14, ly: 6 },
-      { x: 482, y: 158, name: "Frederiksen Court", sub: "North Housing", hub: true, lx: 14, ly: 4 },
-      { x: 370, y: 58,  name: "Schilletter / SUV", sub: "", hub: false, lx: -105, ly: -6 },
-      { x: 610, y: 80,  name: "North Grand Mall", sub: "North Terminal", hub: true, lx: 14, ly: 4 },
-      { x: 270, y: 305, name: "State Ave", sub: "", hub: false, lx: -25, ly: -14 },
-      { x: 75,  y: 305, name: "West Ames (Lincoln)", sub: "", hub: false, lx: -10, ly: -14 },
-      { x: 110, y: 375, name: "Mortensen / Tripp", sub: "", hub: false, lx: -10, ly: 18 },
-      { x: 355, y: 380, name: "Towers Residence", sub: "", hub: false, lx: -108, ly: 6 },
-      { x: 460, y: 485, name: "ISU Research Park", sub: "", hub: false, lx: 14, ly: 4 },
-      { x: 685, y: 317, name: "Duff & Lincoln Way", sub: "", hub: false, lx: 12, ly: -10 },
-      { x: 860, y: 317, name: "Downtown Ames", sub: "City Hall / Main St", hub: true, lx: -45, ly: -16 },
-      { x: 685, y: 485, name: "South Duff Retail", sub: "", hub: false, lx: 14, ly: 4 }
+      { x: 352, y: 260, name: "Beardshear / Library", sub: "Central Campus", hub: true, lx: -102, ly: -8 },
+      { x: 365, y: 332, name: "Memorial Union", sub: "Welch & Lincoln Way", hub: true, lx: -95, ly: 18 },
+      { x: 458, y: 260, name: "Kildee / Gerdin", sub: "", hub: false, lx: 10, ly: -4 },
+      { x: 472, y: 332, name: "University & Lincoln", sub: "CyRide HQ North", hub: true, lx: 10, ly: -8 },
+      { x: 472, y: 412, name: "Iowa State Center", sub: "Jack Trice / Scheman", hub: true, lx: 10, ly: 6 },
+      { x: 408, y: 222, name: "Frederiksen Court", sub: "13th & Stange", hub: true, lx: -102, ly: -6 },
+      { x: 432, y: 138, name: "Schilletter / SUV", sub: "24th St", hub: false, lx: 10, ly: -4 },
+      { x: 595, y: 92,  name: "North Grand Mall", sub: "North Transfer", hub: true, lx: 12, ly: 4 },
+      { x: 265, y: 332, name: "State & Lincoln", sub: "", hub: false, lx: -32, ly: -10 },
+      { x: 35,  y: 218, name: "West Ames (Ontario)", sub: "", hub: false, lx: 0, ly: -10 },
+      { x: 125, y: 332, name: "Dotson & Lincoln", sub: "West Hy-Vee", hub: true, lx: -72, ly: -10 },
+      { x: 175, y: 418, name: "Mortensen / Tripp", sub: "", hub: false, lx: -25, ly: 15 },
+      { x: 365, y: 428, name: "Towers Residence", sub: "", hub: false, lx: -88, ly: 5 },
+      { x: 455, y: 565, name: "ISU Research Park", sub: "South Ames", hub: false, lx: 10, ly: 4 },
+      { x: 565, y: 305, name: "Downtown Ames", sub: "City Hall / 5th St", hub: true, lx: 10, ly: -8 },
+      { x: 720, y: 385, name: "South Duff Retail", sub: "Target / Walmart", hub: false, lx: 10, ly: 4 }
     ];
 
     // Registrar Class Bell Hourly Profile (7 AM to 6 PM)
@@ -2111,6 +2433,88 @@
        ========================================================================= */
     let simVehicles = [];
     let lastTimestamp = 0;
+    let googleMapInstance = null;
+    let googlePolylines = [];
+    let googleBusMarkers = [];
+
+    function getLatLngOnPath(gpsCoords, progress) {
+      const wrapped = ((progress % 1) + 1) % 1;
+      const segs = gpsCoords.length - 1;
+      const scaled = wrapped * segs;
+      const idx = Math.min(Math.floor(scaled), segs - 1);
+      const t = scaled - idx;
+      const p1 = gpsCoords[idx];
+      const p2 = gpsCoords[idx + 1];
+      return {
+        lat: p1.lat + (p2.lat - p1.lat) * t,
+        lng: p1.lng + (p2.lng - p1.lng) * t
+      };
+    }
+
+    function initGoogleMapsJsApi(apiKey) {
+      const statusEl = document.getElementById("gmapModeStatus");
+      if (!apiKey) {
+        if (statusEl) {
+          statusEl.style.color = "#B45309";
+          statusEl.textContent = "(Enter a Google Maps JS API Key to unlock live GPS bus markers)";
+        }
+        return;
+      }
+      if (statusEl) {
+        statusEl.style.color = "#0369A1";
+        statusEl.textContent = "(Loading Google Maps JS API...)";
+      }
+
+      window.onCyRideGoogleMapsReady = function () {
+        const embedEl = document.getElementById("googleMapEmbed");
+        const canvasEl = document.getElementById("googleMapCanvas");
+        if (embedEl) embedEl.style.display = "none";
+        if (canvasEl) canvasEl.style.display = "block";
+
+        googleMapInstance = new google.maps.Map(canvasEl, {
+          center: { lat: 42.0258, lng: -93.6435 },
+          zoom: 14,
+          mapTypeControl: true,
+          streetViewControl: false
+        });
+
+        // Draw CyRide Corridors on real Google Map
+        googlePolylines.forEach(p => p.setMap(null));
+        googlePolylines = [];
+        ROUTES.forEach(r => {
+          const poly = new google.maps.Polyline({
+            path: r.gpsCoords,
+            geodesic: true,
+            strokeColor: r.color,
+            strokeOpacity: 0.88,
+            strokeWeight: 5,
+            map: googleMapInstance
+          });
+          poly.routeId = r.id;
+          googlePolylines.push(poly);
+        });
+
+        if (statusEl) {
+          statusEl.style.color = "#15803D";
+          statusEl.textContent = "(Google Maps JS API + Live Ghost Bus Overlay Active)";
+        }
+        rebuildSimVehicles();
+      };
+
+      const existingScript = document.getElementById("gmapsApiScript");
+      if (existingScript) existingScript.remove();
+      const script = document.createElement("script");
+      script.id = "gmapsApiScript";
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&callback=onCyRideGoogleMapsReady`;
+      script.async = true;
+      script.onerror = () => {
+        if (statusEl) {
+          statusEl.style.color = "#B91C1C";
+          statusEl.textContent = "(API Key rejected or blocked — showing standard Google Maps Ames view)";
+        }
+      };
+      document.head.appendChild(script);
+    }
 
     function buildStaticWmataMap() {
       const routesLayer = document.getElementById("svgRoutesLayer");
@@ -2165,34 +2569,36 @@
         routesLayer.appendChild(line);
       });
 
-      // Draw Stations & Double-Ring Transfer Hubs
+      // Draw Stations & Official CyRide Red "T" Transfer Diamonds
       STATIONS.forEach(st => {
         if (st.hub) {
-          const outer = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          outer.setAttribute("cx", st.x);
-          outer.setAttribute("cy", st.y);
-          outer.setAttribute("r", "9.5");
-          outer.setAttribute("fill", "#FFFFFF");
-          outer.setAttribute("stroke", "#1A1A1A");
-          outer.setAttribute("stroke-width", "3.5");
+          const diamond = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          diamond.setAttribute("points", `${st.x},${st.y - 9} ${st.x + 9},${st.y} ${st.x},${st.y + 9} ${st.x - 9},${st.y}`);
+          diamond.setAttribute("fill", "#D9232E");
+          diamond.setAttribute("stroke", "#FFFFFF");
+          diamond.setAttribute("stroke-width", "2");
 
-          const inner = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          inner.setAttribute("cx", st.x);
-          inner.setAttribute("cy", st.y);
-          inner.setAttribute("r", "3.8");
-          inner.setAttribute("fill", "#1A1A1A");
+          const tTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          tTxt.setAttribute("x", st.x);
+          tTxt.setAttribute("y", st.y + 3.2);
+          tTxt.setAttribute("text-anchor", "middle");
+          tTxt.setAttribute("font-size", "9.5");
+          tTxt.setAttribute("font-weight", "900");
+          tTxt.setAttribute("fill", "#FFFFFF");
+          tTxt.textContent = "T";
 
-          stationsLayer.appendChild(outer);
-          stationsLayer.appendChild(inner);
+          stationsLayer.appendChild(diamond);
+          stationsLayer.appendChild(tTxt);
         } else {
-          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          dot.setAttribute("cx", st.x);
-          dot.setAttribute("cy", st.y);
-          dot.setAttribute("r", "5.5");
-          dot.setAttribute("fill", "#FFFFFF");
-          dot.setAttribute("stroke", "#1A1A1A");
-          dot.setAttribute("stroke-width", "2.5");
-          stationsLayer.appendChild(dot);
+          const sq = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          sq.setAttribute("x", st.x - 4.5);
+          sq.setAttribute("y", st.y - 4.5);
+          sq.setAttribute("width", "9");
+          sq.setAttribute("height", "9");
+          sq.setAttribute("fill", "#FFFFFF");
+          sq.setAttribute("stroke", "#1A1A1A");
+          sq.setAttribute("stroke-width", "2");
+          stationsLayer.appendChild(sq);
         }
 
         const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -2218,9 +2624,14 @@
         const dim = state.selectedRouteId !== null && el.dataset.routeId !== state.selectedRouteId;
         el.setAttribute("opacity", dim ? "0.18" : "1");
       });
+      googlePolylines.forEach(poly => {
+        const dim = state.selectedRouteId !== null && poly.routeId !== state.selectedRouteId;
+        poly.setOptions({ strokeOpacity: dim ? 0.18 : 0.88 });
+      });
       simVehicles.forEach(v => {
         const dim = state.selectedRouteId !== null && v.routeId !== state.selectedRouteId;
         v.el.setAttribute("opacity", dim ? "0.18" : "1");
+        if (v.gMarker) v.gMarker.setVisible(!dim);
       });
     }
 
@@ -2240,6 +2651,9 @@
       if (!busesLayer) return;
       busesLayer.innerHTML = "";
       simVehicles = [];
+
+      googleBusMarkers.forEach(gm => gm.setMap(null));
+      googleBusMarkers = [];
 
       state.metrics.forEach((m, rIdx) => {
         const total = m.activeBuses;
@@ -2270,12 +2684,33 @@
           g.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
           busesLayer.appendChild(g);
 
+          let gMarker = null;
+          if (googleMapInstance && window.google && window.google.maps) {
+            const latLng = getLatLngOnPath(m.gpsCoords, progress);
+            gMarker = new google.maps.Marker({
+              position: latLng,
+              map: googleMapInstance,
+              title: `${m.code} (${isGhost ? "Ghost Bus" : "Scheduled"})`,
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: isGhost ? 8 : 6.5,
+                fillColor: isGhost ? "#C8102E" : m.color,
+                fillOpacity: 1,
+                strokeColor: isGhost ? "#F1BE48" : "#FFFFFF",
+                strokeWeight: isGhost ? 3 : 2
+              }
+            });
+            googleBusMarkers.push(gMarker);
+          }
+
           simVehicles.push({
             routeId: m.id,
             coords: m.coords,
+            gpsCoords: m.gpsCoords,
             progress,
             speed: m.speed,
-            el: g
+            el: g,
+            gMarker
           });
         }
       });
@@ -2288,10 +2723,15 @@
       lastTimestamp = timestamp;
 
       if (!state.isPaused) {
+        // Exaggerate speed curve between 2.0x and 3.0x so slider adjustments are immediately visible
+        const speedMultiplier = Math.pow(state.simSpeed, 1.85);
         simVehicles.forEach(v => {
-          v.progress = (v.progress + v.speed * state.simSpeed * (dt / 16.67)) % 1;
+          v.progress = (v.progress + v.speed * speedMultiplier * (dt / 16.67)) % 1;
           const [cx, cy] = getPointOnPolyline(v.coords, v.progress);
           v.el.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+          if (v.gMarker) {
+            v.gMarker.setPosition(getLatLngOnPath(v.gpsCoords, v.progress));
+          }
         });
       }
       requestAnimationFrame(animateMapLoop);
@@ -2496,7 +2936,7 @@
             <td class="num">${m.effBaseBuses}</td>
             <td class="num">+${m.ghostBusesInjected}</td>
             <td class="num"><strong>${m.activeBuses}</strong></td>
-            <td>${m.busiestStop} — <span style="color:#6C727A;">${m.curbBays}</span></td>
+            <td>${m.busiestStop} — ${m.curbBays}</td>
           </tr>
         `).join("");
       }
@@ -2528,14 +2968,16 @@
         });
       });
 
-      // GTFS-rt Speed Slider (1.0x to 3.0x)
+      // GTFS-rt Speed Slider (2.0x to 3.0x)
       const speedSlider = document.getElementById("sliderSimSpeed");
       if (speedSlider) {
-        speedSlider.addEventListener("input", e => {
-          state.simSpeed = parseFloat(e.target.value);
+        const handleSpeedChange = e => {
+          state.simSpeed = parseFloat(e.target.value) || 2.4;
           const readout = document.getElementById("valSimSpeed");
           if (readout) readout.textContent = `${state.simSpeed.toFixed(1)}×`;
-        });
+        };
+        speedSlider.addEventListener("input", handleSpeedChange);
+        speedSlider.addEventListener("change", handleSpeedChange);
       }
 
       const toggleSimBtn = document.getElementById("btnToggleSim");
@@ -2628,6 +3070,32 @@
           setVal("sliderBebPrice", 1.15);
           setVal("sliderFtaMatch", 80);
           recalculate();
+        });
+      }
+
+      // Map View Mode Switcher (CyRide Schematic vs. Google Maps Ames, IA)
+      document.querySelectorAll(".map-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".map-mode-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const mode = btn.dataset.mapmode;
+          const svgEl = document.getElementById("wmataSvg");
+          const gmapEl = document.getElementById("googleMapContainer");
+          if (mode === "google") {
+            if (svgEl) svgEl.style.display = "none";
+            if (gmapEl) gmapEl.style.display = "block";
+          } else {
+            if (gmapEl) gmapEl.style.display = "none";
+            if (svgEl) svgEl.style.display = "block";
+          }
+        });
+      });
+
+      const loadGmapsBtn = document.getElementById("btnLoadGmapsApi");
+      if (loadGmapsBtn) {
+        loadGmapsBtn.addEventListener("click", () => {
+          const keyInput = document.getElementById("inputGmapsApiKey");
+          initGoogleMapsJsApi(keyInput ? keyInput.value.trim() : "");
         });
       }
     }
